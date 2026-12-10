@@ -463,3 +463,15 @@ Bu bölüm kanonik yol haritasını değiştirmez; gerçek uygulama ve doğrulam
 - Kanıt: docs/evidence/20261210-generation-submission.md.
 - Açık: eşzamanlı multi-process submit stress testi; müşteri POST /api/v1/jobs ve quote/studio akışına entegrasyon; provider submit worker handler; media teslim/ownership/download; Hostinger gerçek preflight/cron/SMTP; ödeme sandbox.
 - Canlı sağlayıcı API/ödeme/üretim çağrısı yok. MATRIX ve Hostinger production DB'ye bağlanılmadı.
+
+
+### KALX-4 / DURX uygulama kaydı — 10.12.2026 (MATRIX ↔ GitHub kaynak eşitleme)
+- GitHub main kaynak ağacındaki MATRIX'te bulunmayan 52 dosya yol bazında belirlendi ve yalnız eksik dosyalar MATRIX'e yazıldı. Mevcut yerel dosyalar toplu şekilde ezilmedi.
+- Eşitlenenler: GitHub Actions workflow, generation submission/outbox, private media storage, migration 004, CLI araçları, PP kataloğu, MariaDB/outbox/private media testleri ve kanıt raporları.
+- yol_harikasi.md GitHub main ile aynı sürüme getirildi; önceki yerel içerik ve mevcut çalışma korunarak karşılaştırıldı.
+- MATRIX yerel doğrulama: PHP lint 104 dosya PASS; Composer strict validate PASS; 22 yerel smoke test PASS; migration ve outbox CLI default guard exit 2.
+- MariaDB smoke testi yerelde çalıştırılmadı; KRAL'a özel DB credential/backup bulunmadığından güvenli biçimde yalnız GitHub'ın ephemeral MariaDB 10.5 CI servisinde çalıştırıldı.
+- GitHub Actions run #210 ve #213 SUCCESS.
+- Yerel Git index/çalışma durumu korunmuştur: yeni eşitlenen dosyalar untracked, mevcut 144 dosyalık başlangıç indexi ve önceki staged/modified değişiklikler korunmuştur. Commit/reset/clean/stash/push yapılmadı.
+- Kanıt: docs/evidence/20261210-matrix-sync-local.md.
+- Açık: gerçek Hostinger hPanel/DB/backup/cron/SMTP; müşteri HTTP generation endpoint entegrasyonu; worker provider-submit handler; çoklu process submit stres testi; media ownership/signed download/retention; ödeme sandbox; live provider price/license/quality.
