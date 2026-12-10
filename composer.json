@@ -1,0 +1,52 @@
+{
+  "name": "kral/ai-video-platform",
+  "description": "Independent, provider-agnostic AI video SaaS orchestration platform",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": "^8.3",
+    "ext-curl": "*",
+    "ext-json": "*",
+    "ext-mbstring": "*",
+    "ext-openssl": "*",
+    "ext-pdo": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Kral\\": "app/"
+    }
+  },
+  "scripts": {
+    "check:env": "@php bin/check-env.php",
+    "test:manifest": "@php tests/Unit/manifest_smoke.php",
+    "test:cost": "@php tests/Unit/cost_calculator_smoke.php",
+    "test:wallet": "@php tests/Unit/wallet_ledger_smoke.php",
+    "test:job-state": "@php tests/Unit/job_state_machine_smoke.php",
+    "test:queue-worker": "@php tests/Integration/pdo_queue_worker_sqlite_smoke.php",
+    "test:mock-generation": "@php tests/Integration/mock_generation_e2e_smoke.php",
+    "test:auth": "@php tests/Unit/auth_service_smoke.php",
+    "test:csrf": "@php tests/Security/csrf_token_smoke.php",
+    "test:session": "@php tests/Security/session_authenticator_smoke.php",
+    "test:pdo-users": "@php tests/Integration/pdo_user_repository_sqlite_smoke.php",
+    "test:pdo-auth": "@php tests/Integration/pdo_verification_session_sqlite_smoke.php",
+    "test:auth-rate-limit": "@php tests/Integration/pdo_auth_rate_limit_sqlite_smoke.php",
+    "test:authorization": "@php tests/Integration/pdo_authorization_sqlite_smoke.php",
+    "test:provider": "@php tests/Contract/provider_contract_smoke.php",
+    "test:provider-adapters": "@php tests/Contract/provider_adapters_smoke.php",
+    "test:db-guard": "@php tests/Security/database_guard_smoke.php",
+    "test:bootstrap-security": "@php tests/Security/bootstrap_security_smoke.php",
+    "test:migration-schema": "@php tests/Security/migration_schema_smoke.php",
+    "test:sql-parser": "@php tests/Unit/sql_script_parser_smoke.php",
+    "test:migration-parser": "@php tests/Security/migration_sql_parser_smoke.php",
+    "check:syntax": "@php bin/lint.php"
+  },
+  "config": {
+    "sort-packages": true,
+    "platform": {
+      "php": "8.3.0"
+    },
+    "allow-plugins": {}
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}
