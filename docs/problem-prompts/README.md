@@ -25,3 +25,8 @@ Uygulama kuralı: Bu PP'ler ilgili kod ve kanıtla tamamlanmadan yol haritası k
 - PP-M3-002: Private storage MIME testinde sahte PNG fixture.
 - PP-M3-003: Dosya kopyalama sonrası SHA-256/byte-count doğrulaması.
 - PP-M0-003: Composer lock ile tekrarlanabilir kurulum.
+
+- PP-M1-003: Transactional outbox ve idempotent queue relay.
+- PP-M1-004: PDO native prepared statement placeholder uyumluluğu.
+- PP-M1-005: Güvenli, opt-in outbox relay CLI.
+- PP-M3-003: Medya kopyalama sonrası byte-count ve SHA-256 bütünlüğü.
