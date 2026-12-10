@@ -20,18 +20,30 @@ jobs:
         run: composer install --no-interaction --prefer-dist --no-progress
       - name: PHP syntax
         run: php bin/lint.php
-      - name: Unit smoke tests
+      - name: All smoke tests
+        shell: bash
         run: |
-          set -e
-          for test in tests/Unit/*_smoke.php; do
-            [ -f "$test" ] || continue
+          set -euo pipefail
+          mapfile -d '' tests < <(find tests/Unit tests/Contract tests/Security tests/Integration -type f -name '*_smoke.php' -print0 2>/dev/null | sort -z)
+          if [ "${#tests[@]}" -eq 0 ]; then
+            echo "No smoke tests were discovered." >&2
+            exit 1
+          fi
+          printf 'Discovered %s smoke tests.\n' "${#tests[@]}"
+          for test in "${tests[@]}"; do
             echo "== $test =="
             php "$test"
           done
       - name: Migration CLI stays opt-in
+        env:
+          KRAL_ALLOW_MIGRATIONS: 'false'
         run: |
           set +e
           php bin/migrate.php
           code=$?
           set -e
-          test "$code" -eq 2
+          if [ "$code" -ne 2 ]; then
+            echo "Migration guard expected exit 2, got $code." >&2
+            exit 1
+          fi
+          echo "PASS: migration CLI blocked before any database connection."
