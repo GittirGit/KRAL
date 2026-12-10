@@ -20,3 +20,8 @@ Uygulama sırası: 001 → 002 → 003 → 004. Her PP'nin kabul kriteri bağım
 - PP-M5-M6-001: İleri video yetenekleri ve kontrollü yayın.
 
 Uygulama kuralı: Bu PP'ler ilgili kod ve kanıtla tamamlanmadan yol haritası kapısı PASS sayılmaz. Ücretli servis, gerçek ödeme, canlı yayın ve üçüncü taraf veri aktarımı için ayrı açık kullanıcı yetkisi gerekir.
+
+- PP-CI-007: Çoklu dosya aktarımında provider kaynaklarının belge metniyle kirlenmesi.
+- PP-M3-002: Private storage MIME testinde sahte PNG fixture.
+- PP-M3-003: Dosya kopyalama sonrası SHA-256/byte-count doğrulaması.
+- PP-M0-003: Composer lock ile tekrarlanabilir kurulum.
