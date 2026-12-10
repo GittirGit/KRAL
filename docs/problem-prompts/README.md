@@ -8,3 +8,15 @@ Bu dizindeki PP'ler GitHub Actions hatalarının kaynak koddan ve kanıttan hare
 - PP-CI-004: MATRIX/GitHub kaynak paritesi ve yayın kapısı.
 
 Uygulama sırası: 001 → 002 → 003 → 004. Her PP'nin kabul kriteri bağımsız doğrulanır.
+
+## Yol haritası uygulama PP'leri
+- PP-M0-001: Hostinger gerçek kapasite ve docroot ön kontrolü.
+- PP-M0-002: Tabler tam UI ve erişilebilirlik kabulü.
+- PP-M1-001: MariaDB 10.5 gerçek migration/entegrasyon.
+- PP-M1-002: Job + wallet + outbox + worker atomik akışı.
+- PP-M2-001: BytePlus, Alibaba ve aggregator adaptörleri.
+- PP-M3-001: Özel medya yükleme ve güvenli teslim.
+- PP-M4-001: iyzico/PayTR sandbox, ledger, iade ve mutabakat.
+- PP-M5-M6-001: İleri video yetenekleri ve kontrollü yayın.
+
+Uygulama kuralı: Bu PP'ler ilgili kod ve kanıtla tamamlanmadan yol haritası kapısı PASS sayılmaz. Ücretli servis, gerçek ödeme, canlı yayın ve üçüncü taraf veri aktarımı için ayrı açık kullanıcı yetkisi gerekir.
