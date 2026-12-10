@@ -414,3 +414,13 @@ Bu bölüm kanonik yol haritasını değiştirmez; gerçek uygulama ve doğrulam
 - Açık: gerçek MariaDB 10.5 migration/native prepared/concurrency testi; Hostinger gerçek preflight/cron; SMTP; queue worker handler/provider submit entegrasyonu; job+wallet+ledger+outbox tek transaction use case; media owner DB binding, HTTP upload/download/signed URL/retention/malware; Tabler asset ve kalan yerel kaynakların tam paritesi; payment sandbox; live model terms/pricing/quality.
 - Gerçek ücretli API, ödeme, canlı video veya MariaDB DDL çalıştırılmadı. Provider offers kapalı.
 - Ajan: dört ayrı görev promptu ve sahiplik matrisi var; bu oturumun tool surface'inde gerçek subagent spawn/monitor kontrolü görünmediğinden gerçek dört ajan çalıştırıldığı iddia edilmez.
+
+
+### KALX-4 / DURX uygulama kaydı — 10.12.2026 (Tabler varlık kurulum otomasyonu ve UI kaynak senkronizasyonu)
+- PP-M0-004 yazıldı: Tabler Core 1.8.2 runtime assetlerinin sabit sürüm ve hash doğrulamasıyla temiz kurulumda hazırlanması.
+- bin/install-tabler-assets.php eklendi. Yalnız resmi npm @tabler/core 1.8.2 arşivini HTTPS üzerinden, redirect kapalı ve 8 MiB sınırıyla indirir; arşiv SHA-256 B2F8735F8362EAF290E579342CA498DE7896DCA2A8862E9A03F9AA232A5CD201 kontrol edilir. Yalnız CSS ve JS çıkarılır; CSS/JS SHA-256 değerleri doğrulanır; MIT lisans bildirimi kopyalanır; dist/libs eklentileri alınmaz.
+- Composer assets:tabler komutu ve GitHub Actions asset kurulum adımı eklendi.
+- GitHub Actions run #168 SUCCESS: Composer validate/install, pinned Tabler asset download/extract/hash, PHP lint, 22 smoke test, migration CLI guard ve outbox relay CLI guard PASS.
+- Authenticator, admin/account/auth/error/home/layout/models/roadmap/studio view dosyaları, CSRF/session testleri, PDO user/verification/rate-limit/RBAC testleri, Tabler MIT notices ve kaynak doğrulama belgeleri GitHub'a aktarıldı.
+- GitHub main, MATRIX temiz checkout için Tabler CSS/JS dosyalarını doğrudan repoda tutmaz; kurulum scripti bu dosyaları deterministik olarak üretir. MATRIX ve Hostinger'da kurulum davranışı ayrıca doğrulanmalı.
+- Binary ekran görüntüleri ve npm tarball, GitHub UTF-8 contents API üzerinden yüklenmedi. Tam parity henüz sağlanmadı.
