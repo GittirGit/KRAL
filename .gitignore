@@ -1,0 +1,17 @@
+/.env
+/vendor/
+/tools/
+/third_party/tabler/
+/third_party/tabler-core/
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/private/*
+!/storage/private/.gitkeep
+/storage/tmp/*
+!/storage/tmp/.gitkeep
+/storage/evidence/*
+!/storage/evidence/.gitkeep
+*.log
+*.sql.gz
+.DS_Store
+Thumbs.db
