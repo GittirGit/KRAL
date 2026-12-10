@@ -165,7 +165,7 @@ final class GenerationSubmitHandler implements QueueTaskHandler
         $terminal=$to->isTerminal()?gmdate('Y-m-d H:i:s.u'):null;
         $s->execute(['state'=>$to->value,'error'=>$errorCode,'terminal'=>$terminal,'id'=>$jobId,'old_state'=>$from->value]);
         if($s->rowCount()!==1)throw new RuntimeException('Generation job state changed concurrently.');
-        $event=$this->pdo->prepare('INSERT INTO job_events(job_id,event_key,old_state,new_state,origin,redacted_payload) VALUES(:job,:event,:old,:new,\\'worker\\',:payload)');
+        $event=$this->pdo->prepare('INSERT INTO job_events(job_id,event_key,old_state,new_state,origin,redacted_payload) VALUES(:job,:event,:old,:new,\'worker\',:payload)');
         $event->execute(['job'=>$jobId,'event'=>$eventKey,'old'=>$from->value,'new'=>$to->value,'payload'=>json_encode(['error_code'=>$errorCode],JSON_THROW_ON_ERROR)]);
     }
 
