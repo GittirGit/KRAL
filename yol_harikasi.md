@@ -397,3 +397,20 @@ Bu bölüm kanonik yol haritasını değiştirmez; gerçek uygulama ve doğrulam
 - Git index 144 dosya; sensitive/ignored file scan ve git diff --cached --check PASS. Commit/push yok.
 - Gerçek MariaDB migration, queue concurrency, provider call ve video üretimi yapılmadı.
 - Dört gerçek alt ajan çalıştırma bu oturumda doğrulanabilir şekilde başlatılamadı. OpenAI'nin resmi ChatGPT release notes çoklu ajan özelliğini GPT-6 Pro chat tab için doğruluyor; bu oturumdaki araç yüzeyinde başlatma/izleme aracı görünmedi. Ajan promptları ve sahiplik matrisi hazır, fakat gerçek ajan çalıştırma kabul kriteri açık kalır.
+
+
+### KALX-4 / DURX uygulama kaydı — 10.12.2026 (GitHub CI, medya depolama ve transactional outbox)
+- Kullanıcının talimatı doğrultusunda bu geliştirme grubunun tüm uygulama işleri için önce PP yazıldı; PP'ler docs/problem-prompts altında tutuldu. Yeni PP'ler: PP-M0-001..003, PP-M1-001..005, PP-M2-001, PP-M3-001..003, PP-M4-001, PP-M5-M6-001, PP-CI-007. PP kataloğu güncellendi.
+- GitHub Actions run #108: SUCCESS. PHP 8.3, Composer validate/install, PHP lint 71 dosya, 15 smoke test, migration default guard PASS. Composer lock uyarısı ve Node20 deprecated uyarısı yok.
+- Private media storage eklendi: PrivateStorage/StoredMedia contract, LocalPrivateStorage, config/storage.php. Private root, random storage key, fileinfo MIME allowlist, size cap, SHA-256, bounded temp copy, post-copy checksum/byte-count recheck, atomic rename, read/delete, traversal rejection. Gerçek test fixture geçerli PNG olarak düzeltildi.
+- GitHub Actions run #110: SUCCESS; private media test ve tüm mevcut testler PASS.
+- Transactional outbox PP-M1-003 ile tanımlandı. Migration 004_transactional_outbox.sql, OutboxMessage/OutboxRepository, PdoOutboxRepository, OutboxRelay eklendi.
+- PDO native prepare uyumluluğu için queue/outbox SQL'lerinde tekrar kullanılan named placeholder'lar ayrıldı; SQLite INSERT için kullanılmayan bind parametresi yalnız SQLite dalında gönderiliyor. Gerçek MariaDB native prepare testi henüz yok.
+- SQLite outbox relay integration testi: append aynı transaction içinde kullanılabilir, event dedupe, relay, queue dedupe, delivered state, retry. Migration parser/schema testleri 4 migration ve outbox_messages tablosunu kapsayacak şekilde güncellendi.
+- bin/relay-outbox.php eklendi: CLI-only, KRAL_RUN_OUTBOX_RELAY=true olmadan DB bağlantısı kurmadan exit 2; batch 1-100 ve lease 15-3600 sınırı; yalnız outbox->queue relay, provider HTTP çağrısı yok.
+- Composer relay:outbox script ve GitHub Actions default guard testi eklendi.
+- GitHub Actions run #124: SUCCESS. PHP lint 77 dosya, 16 smoke test keşfedildi ve tamamı PASS; migration CLI opt-in guard PASS; outbox relay CLI opt-in guard PASS; composer.lock uyarısı yok; Node20 uyarısı yok.
+- Kanonik yol_harikasi.md (399 satır) GitHub root'a aktarıldı.
+- Açık: gerçek MariaDB 10.5 migration/native prepared/concurrency testi; Hostinger gerçek preflight/cron; SMTP; queue worker handler/provider submit entegrasyonu; job+wallet+ledger+outbox tek transaction use case; media owner DB binding, HTTP upload/download/signed URL/retention/malware; Tabler asset ve kalan yerel kaynakların tam paritesi; payment sandbox; live model terms/pricing/quality.
+- Gerçek ücretli API, ödeme, canlı video veya MariaDB DDL çalıştırılmadı. Provider offers kapalı.
+- Ajan: dört ayrı görev promptu ve sahiplik matrisi var; bu oturumun tool surface'inde gerçek subagent spawn/monitor kontrolü görünmediğinden gerçek dört ajan çalıştırıldığı iddia edilmez.
