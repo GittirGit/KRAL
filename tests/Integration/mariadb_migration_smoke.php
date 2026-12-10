@@ -19,6 +19,10 @@ $env['DB_PORT'] = '3306';
 $env['DB_NAME'] = 'kral';
 $env['DB_USER'] = 'kral_app';
 $env['DB_PASSWORD'] = 'kral_ci_password';
+foreach (['KRAL_ALLOW_MIGRATIONS', 'DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'] as $name) {
+    putenv($name . '=' . $env[$name]);
+    $_ENV[$name] = $env[$name];
+}
 
 $runMigration = static function (array $environment, string $root): array {
     $pipes = [];
