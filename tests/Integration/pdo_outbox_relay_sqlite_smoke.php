@@ -1,0 +1,20 @@
+<?php
+declare(strict_types=1);
+require dirname(__DIR__,2).'/vendor/autoload.php';
+use Kral\Application\Queue\OutboxRelay;use Kral\Infrastructure\Queue\PdoOutboxRepository;use Kral\Infrastructure\Queue\PdoQueueTaskRepository;
+$pdo=new PDO('sqlite::memory:',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
+$pdo->exec("CREATE TABLE queue_tasks(id INTEGER PRIMARY KEY AUTOINCREMENT,task_kind TEXT NOT NULL,entity_id INTEGER NOT NULL,dedupe_key TEXT NOT NULL UNIQUE,state TEXT NOT NULL DEFAULT 'queued',run_after TEXT NOT NULL,lease_until TEXT NULL,lease_token TEXT NULL,attempts INTEGER NOT NULL DEFAULT 0,max_attempts INTEGER NOT NULL DEFAULT 8,last_error_code TEXT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP)");
+$pdo->exec("CREATE TABLE outbox_messages(id INTEGER PRIMARY KEY AUTOINCREMENT,event_key TEXT NOT NULL UNIQUE,task_kind TEXT NOT NULL,entity_id INTEGER NOT NULL,dedupe_key TEXT NOT NULL UNIQUE,payload_json TEXT NOT NULL,payload_sha256 TEXT NOT NULL,state TEXT NOT NULL DEFAULT 'pending',available_at TEXT NOT NULL,lease_until TEXT NULL,lease_token TEXT NULL,attempts INTEGER NOT NULL DEFAULT 0,max_attempts INTEGER NOT NULL DEFAULT 8,last_error_code TEXT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP,delivered_at TEXT NULL)");
+$outbox=new PdoOutboxRepository($pdo);$queue=new PdoQueueTaskRepository($pdo);$now=gmdate('Y-m-d H:i:s');
+$pdo->beginTransaction();if(!$outbox->append('job.created:1','generation.submit',1,'job:1:submit',['job_id'=>1,'version'=>1],3))throw new RuntimeException('Outbox append failed.');$pdo->commit();
+if($outbox->append('job.created:1','generation.submit',1,'job:1:submit',['job_id'=>1,'version'=>1],3))throw new RuntimeException('Duplicate outbox event accepted.');
+$relay=new OutboxRelay($outbox,$queue);$stats=$relay->runBatch(10);if($stats!==['claimed'=>1,'published'=>1,'failed'=>0])throw new RuntimeException('Outbox relay failed.');
+if((int)$pdo->query("SELECT COUNT(*) FROM queue_tasks")->fetchColumn()!==1)throw new RuntimeException('Outbox event was not queued.');
+if($pdo->query("SELECT state FROM outbox_messages WHERE event_key='job.created:1'")->fetchColumn()!=='delivered')throw new RuntimeException('Outbox was not marked delivered.');
+if($relay->runBatch(10)!==['claimed'=>0,'published'=>0,'failed'=>0])throw new RuntimeException('Delivered event was replayed.');
+$pdo->beginTransaction();$outbox->append('job.created:2','generation.submit',2,'job:2:submit',['job_id'=>2],2);$pdo->commit();
+$message=$outbox->claim($now,gmdate('Y-m-d H:i:s',time()+120));if($message===null||$message->entityId!==2)throw new RuntimeException('Second outbox event was not claimed.');
+if(!$outbox->markFailed($message->id,$message->leaseToken,$now,'temporary_relay_failure',1,10))throw new RuntimeException('Outbox retry state not saved.');
+$state=$pdo->query("SELECT state,last_error_code FROM outbox_messages WHERE event_key='job.created:2'")->fetch();if($state['state']!=='pending'||$state['last_error_code']!=='temporary_relay_failure')throw new RuntimeException('Outbox retry metadata mismatch.');
+$bad=false;try{$outbox->append('bad','generation.submit',3,'bad:3',['unsafe'=>str_repeat('x',70000)]);}catch(RuntimeException){$bad=true;}if(!$bad)throw new RuntimeException('Oversized outbox payload accepted.');
+echo "PASS: transactional outbox append, event dedupe, relay, queue dedupe, delivered state and retry.\n";
