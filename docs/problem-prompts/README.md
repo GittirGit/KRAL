@@ -37,3 +37,6 @@ Uygulama kuralı: Bu PP'ler ilgili kod ve kanıtla tamamlanmadan yol haritası k
 
 - PP-M1-006: Outbox lease süresi dolduğunda max-attempt dead-letter.
 - PP-M1-007: Outbox dead-letter test fixture izolasyonu.
+
+- PP-M1-008: İzole MariaDB 10.5 CI migration ve native PDO entegrasyonu.
+- PP-M1-009: DATETIME(6) microsecond precision ile outbox scheduling/claim uyumu.
