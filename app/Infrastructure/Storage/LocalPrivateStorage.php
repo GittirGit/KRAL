@@ -27,6 +27,8 @@ final class LocalPrivateStorage implements PrivateStorage
   $target=$realDir.DIRECTORY_SEPARATOR.$key;$temp=$target.'.'.bin2hex(random_bytes(8)).'.part';
   $in=fopen($sourcePath,'rb');$out=$in===false?false:fopen($temp,'xb');if($in===false||$out===false){if(is_resource($in))fclose($in);throw new RuntimeException('Private upload stream could not be opened.');}
   try{$copied=stream_copy_to_stream($in,$out,$maxBytes+1);if(!is_int($copied)||$copied!==$size)throw new RuntimeException('Private upload copy was incomplete.');}catch(\Throwable $e){fclose($in);fclose($out);@unlink($temp);throw $e;}fclose($in);fclose($out);
+  $copiedSize=filesize($temp);$copiedHash=hash_file('sha256',$temp);
+  if($copiedSize!==$size||!is_string($copiedHash)||!hash_equals($hash,$copiedHash)){@unlink($temp);throw new RuntimeException('Private upload checksum changed during copy.');}
   if(!rename($temp,$target)){@unlink($temp);throw new RuntimeException('Private upload could not be committed atomically.');}
   @chmod($target,0600);return new StoredMedia($prefix.'/'.$key,$mime,$size,$hash);
  }
