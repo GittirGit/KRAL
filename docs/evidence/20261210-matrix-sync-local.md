@@ -11,15 +11,17 @@ The GitHub main tree contained 180 text/source files at the synchronization chec
 - MariaDB, outbox and private storage integration tests.
 - Evidence reports for CI, Tabler, MariaDB, storage and generation submission.
 - Updated canonical yol_harikasi.md from GitHub main.
+- Authenticated POST /api/v1/jobs controller, route, CSRF/session security contract test and Composer script synchronized to MATRIX.
 
 ## Local verification
-- php bin/lint.php: 104 PHP files, PASS.
+- php bin/lint.php: 106 PHP files, PASS.
 - php tools/composer.phar validate --strict --no-check-publish: valid, exit 0.
-- Local non-MariaDB smoke tests: 22 PASS. MariaDB test excluded locally because no dedicated KRAL DB credentials were configured.
+- Local non-MariaDB smoke tests: 23 PASS, including generation HTTP route/security contract smoke. MariaDB test excluded locally because no dedicated KRAL DB credentials were configured.
 - php bin/migrate.php default guard: exit 2, blocked before DB connection.
 - php bin/relay-outbox.php default guard: exit 2, blocked before DB connection.
 - GitHub Actions run #210: SUCCESS; 23 smoke tests including real disposable MariaDB 10.5.29 integration.
-- GitHub Actions run #213: SUCCESS after evidence/roadmap sync.
+- GitHub Actions run #213: SUCCESS after generation-submission evidence/roadmap sync.
+- GitHub Actions run #225: SUCCESS after authenticated generation endpoint evidence/roadmap sync.
 
 ## Local Git state
 - Existing 144-file base index and the pre-existing staged/uncommitted work were preserved.
