@@ -46,3 +46,5 @@ Uygulama kuralı: Bu PP'ler ilgili kod ve kanıtla tamamlanmadan yol haritası k
 - PP-M1-012: MariaDB CHAR(26) public_id fixture uzunluğu.
 - PP-M1-013: PDO fetchColumn ile SQL NULL ve satır bulunmama ayrımının doğru test edilmesi.
 - PP-M1-014: Kimlik doğrulamalı POST /api/v1/jobs generation endpoint.
+- PP-M1-015: Güvenli provider submit worker; acceptance-unknown durumunda tekrar ücretli POST engeli.
+- PP-M1-016: Outbox relay ve queue worker arasında UTC microsecond scheduling uyumu.
