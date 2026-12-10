@@ -1,20 +1,24 @@
 <?php
 declare(strict_types=1);
 namespace Kral\Application\Queue;
+use DateTimeImmutable;
+use DateTimeZone;
 use Kral\Domain\Queue\QueueTaskRepository;
 use RuntimeException;
 use Throwable;
 final class QueueWorker
 {
     public function __construct(private readonly QueueTaskRepository $queue, private readonly array $handlers, private readonly int $leaseSeconds = 120) {}
+    private function now():string{return (new DateTimeImmutable('now',new DateTimeZone('UTC')))->format('Y-m-d H:i:s.u');}
+    private function lease():string{return (new DateTimeImmutable('now',new DateTimeZone('UTC')))->modify('+'.$this->leaseSeconds.' seconds')->format('Y-m-d H:i:s.u');}
     public function runBatch(int $limit = 10): array
     {
         if ($limit < 1 || $limit > 100 || $this->leaseSeconds < 15 || $this->leaseSeconds > 3600) throw new RuntimeException('Worker batch or lease configuration is invalid.');
         $stats = ['claimed'=>0,'completed'=>0,'failed'=>0,'unknown'=>0];
-        $this->queue->recoverExpired(gmdate('Y-m-d H:i:s'));
+        $this->queue->recoverExpired($this->now());
         for ($i=0; $i<$limit; $i++) {
-            $now=gmdate('Y-m-d H:i:s');
-            $task=$this->queue->claim($now,gmdate('Y-m-d H:i:s',time()+$this->leaseSeconds));
+            $now=$this->now();
+            $task=$this->queue->claim($now,$this->lease());
             if($task===null) break;
             $stats['claimed']++;
             $handler=null;
