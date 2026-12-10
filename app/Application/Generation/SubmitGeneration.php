@@ -9,17 +9,6 @@ use PDOException;
 use RuntimeException;
 use Throwable;
 
-final readonly class GenerationSubmission
-{
-    public function __construct(
-        public int $jobId,
-        public string $publicId,
-        public string $state,
-        public int $reservedUnits,
-        public bool $replayed
-    ) {}
-}
-
 final class SubmitGeneration
 {
     public function __construct(private readonly PDO $pdo) {}
