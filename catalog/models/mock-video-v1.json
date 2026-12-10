@@ -1,0 +1,6 @@
+{
+  "schema_version":1,"slug":"mock-video-v1","family":"mock","version":"1","task_kind":"text_to_video",
+  "title_tr":"Test Video (yalnız geliştirme)","enabled":false,
+  "inputs":{"prompt":{"type":"string","required":true,"maxLength":1000},"duration":{"type":"integer","enum":[5,10]},"resolution":{"type":"string","enum":["480p","720p"]},"aspect_ratio":{"type":"string","enum":["16:9","9:16"]}},
+  "offers":[{"provider":"mock","external_model_id":"mock-v1","route_version":1,"enabled":false,"tariff_ref":"mock-v1-test"}]
+}
