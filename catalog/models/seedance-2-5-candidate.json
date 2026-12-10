@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "seedance-2-5-candidate",
+  "family": "seedance",
+  "version": "2.5-260628",
+  "task_kind": "text_to_video",
+  "title_tr": "Seedance 2.5 (aday)",
+  "enabled": false,
+  "inputs": {
+    "prompt": {"type": "string", "required": true, "maxLength": 20000},
+    "duration": {"type": "integer", "enum": [5, 10, 15]},
+    "resolution": {"type": "string", "enum": ["480p", "720p", "1080p"]},
+    "aspect_ratio": {"type": "string", "enum": ["16:9", "9:16", "1:1"]}
+  },
+  "offers": [
+    {"provider": "byteplus", "external_model_id": "dreamina-seedance-2-5-260628", "route_version": 1, "enabled": false, "tariff_ref": null, "license_status": "unverified"}
+  ]
+}
