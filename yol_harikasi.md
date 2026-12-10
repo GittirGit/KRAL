@@ -502,3 +502,12 @@ Bu bölüm kanonik yol haritasını değiştirmez; gerçek uygulama ve doğrulam
 - Canlı BytePlus/Alibaba API çağrısı yapılmadı; tüm gerçek offers kapalı.
 - Kanıt: docs/evidence/20261210-provider-submit-worker.md.
 - Açık: definitive rejection/refund ve acceptance-unknown crash/reconcile için ayrı MariaDB senaryoları; provider poll worker; medya transfer/teslim; gerçek HTTP browser E2E; Hostinger production DB/cron/SMTP; payment sandbox.
+
+
+### KALX-4 / DURX devam kaydı — 10.12.2026 (Provider rejection ve acceptance-unknown MariaDB testleri)
+- PP-M1-017 yazıldı: definitive provider rejection ve ambiguous acceptance/crash-after-send için MariaDB 10.5 kabul testleri.
+- `tests/Integration/mariadb_migration_smoke.php` içine test-only fake VideoProvider eklendi; gerçek dış API çağrısı yapmaz.
+- Definitive rejection testinde job FAILED, reserved credit release delta, ledger iki satır dengesi ve duplicate delivery no-resubmit kontrol ediliyor.
+- Ambiguous acceptance testinde job REVIEW_REQUIRED, attempt unknown, kredi rezervinin korunması, duplicate delivery no-resubmit ve provider submit sırasında DB transaction kapalı kontrol ediliyor.
+- GitHub Actions run #248 (test ekleme) ve #249 (assertion düzeltmesi) başlatıldı; sonuçları henüz bekleniyor. Bu nedenle PP-M1-017 henüz PASS kabul edilmedi.
+- Önceki son doğrulanmış kabul Run #246 SUCCESS: 24 smoke test, PHP lint 102 dosya, MariaDB 10.5 migration/outbox/provider-submit accepted path, Tabler integrity, migration ve outbox opt-in guard.
