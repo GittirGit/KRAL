@@ -6,6 +6,8 @@ require dirname(__DIR__, 2) . '/vendor/autoload.php';
 use Kral\Application\Queue\GenerationSubmitHandler;
 use Kral\Application\Queue\OutboxRelay;
 use Kral\Application\Queue\QueueWorker;
+use Kral\Application\Queue\QueueTaskHandler;
+use Throwable;
 use Kral\Domain\Queue\QueueTask;
 use Kral\Domain\Queue\QueueTaskRepository;
 use Kral\Infrastructure\Database\Connection;
@@ -156,11 +158,11 @@ $relay=new OutboxRelay(new PdoOutboxRepository($pdo),new PdoQueueTaskRepository(
 $relayStats=$relay->runBatch(10);
 if($relayStats['published']!==1)throw new RuntimeException('Generation outbox event was not published to the MariaDB queue.');
 $handler=new GenerationSubmitHandler($pdo,new AdapterRegistry(true));
-$recordingHandler=new class($handler) implements \\Kral\\Application\\Queue\\QueueTaskHandler {
- public ?\\Throwable $failure=null;
+$recordingHandler=new class($handler) implements QueueTaskHandler {
+ public ?Throwable $failure=null;
  public function __construct(private readonly GenerationSubmitHandler $inner){}
  public function supports(string $kind):bool{return $this->inner->supports($kind);}
- public function handle(QueueTask $task):void{try{$this->inner->handle($task);}catch(\\Throwable $e){$this->failure=$e;throw $e;}}
+ public function handle(QueueTask $task):void{try{$this->inner->handle($task);}catch(Throwable $e){$this->failure=$e;throw $e;}}
 };
 $worker=new QueueWorker(new PdoQueueTaskRepository($pdo),[$recordingHandler]);
 $workerStats=$worker->runBatch(10);
