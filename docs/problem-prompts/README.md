@@ -52,3 +52,7 @@ Uygulama kuralı: Bu PP'ler ilgili kod ve kanıtla tamamlanmadan yol haritası k
 - PP-M1-016: Queue worker UTC microsecond claim zamanları.
 
 - PP-M1-017: MariaDB provider definitive rejection, credit release, balanced ledger ve acceptance-unknown no-resubmit reconciliation senaryoları.
+
+- PP-M1-018: MariaDB provider test fixture public_id CHAR(26) uzunluğu.
+- PP-M1-019: Acceptance-unknown durumunda önceden rezerve edilmiş kredinin değişmeden kalması.
+- PP-M1-020: Provider POST sonrası process crash senaryosunda ikinci POST'u engelleme.
