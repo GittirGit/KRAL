@@ -242,7 +242,7 @@ $failureHandler->handle($unknownTask);
 $unknownState=$pdo->prepare('SELECT state,reserved_units FROM jobs WHERE id=:id');$unknownState->execute(['id'=>$unknownJobId]);$unknownRow=$unknownState->fetch(PDO::FETCH_ASSOC);
 if($unknownRow['state']!=='review_required'||(int)$unknownRow['reserved_units']!==40)throw new RuntimeException('Ambiguous acceptance did not preserve job for review.');
 $unknownWallet=$pdo->query('SELECT available_units,reserved_units FROM wallets WHERE user_id='.$userId)->fetch(PDO::FETCH_ASSOC);
-if((int)$unknownWallet['available_units']!==(int)$walletBeforeUnknown['available_units']||(int)$unknownWallet['reserved_units']!==(int)$walletBeforeUnknown['reserved_units']+40)throw new RuntimeException('Ambiguous acceptance incorrectly released credits.');
+if((int)$unknownWallet['available_units']!==(int)$walletBeforeUnknown['available_units']||(int)$unknownWallet['reserved_units']!==(int)$walletBeforeUnknown['reserved_units'])throw new RuntimeException('Ambiguous acceptance changed wallet balances; the reservation must remain untouched.');
 $unknownAttempt=$pdo->prepare("SELECT acceptance_status,attempt_state FROM job_attempts WHERE job_id=:job");$unknownAttempt->execute(['job'=>$unknownJobId]);$unknownAttemptRow=$unknownAttempt->fetch(PDO::FETCH_ASSOC);
 if($unknownAttemptRow['acceptance_status']!=='unknown'||$unknownAttemptRow['attempt_state']!=='review_required')throw new RuntimeException('Ambiguous provider attempt state not persisted.');
 $unknownCalls=$fakeProvider->submitCalls;$failureHandler->handle($unknownTask);
