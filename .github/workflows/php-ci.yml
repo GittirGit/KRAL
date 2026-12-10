@@ -18,6 +18,8 @@ jobs:
         run: composer validate --strict --no-check-publish
       - name: Install project autoloader
         run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Install pinned Tabler runtime assets
+        run: php bin/install-tabler-assets.php
       - name: PHP syntax
         run: php bin/lint.php
       - name: All smoke tests
