@@ -38,7 +38,8 @@
     "test:migration-schema": "@php tests/Security/migration_schema_smoke.php",
     "test:sql-parser": "@php tests/Unit/sql_script_parser_smoke.php",
     "test:migration-parser": "@php tests/Security/migration_sql_parser_smoke.php",
-    "check:syntax": "@php bin/lint.php"
+    "check:syntax": "@php bin/lint.php",
+    "relay:outbox": "@php bin/relay-outbox.php"
   },
   "config": {
     "sort-packages": true,
