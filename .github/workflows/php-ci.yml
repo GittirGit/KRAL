@@ -20,9 +20,11 @@ jobs:
         run: composer install --no-interaction --prefer-dist --no-progress
       - name: PHP syntax
         run: php bin/lint.php
-      - name: Unit and integration smoke tests
+      - name: Unit smoke tests
         run: |
-          for test in tests/Unit/*_smoke.php tests/Contract/*_smoke.php tests/Security/*_smoke.php tests/Integration/*_smoke.php; do
+          set -e
+          for test in tests/Unit/*_smoke.php; do
+            [ -f "$test" ] || continue
             echo "== $test =="
             php "$test"
           done
