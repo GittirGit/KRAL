@@ -487,3 +487,18 @@ Bu bölüm kanonik yol haritasını değiştirmez; gerçek uygulama ve doğrulam
 - Yerel MATRIX'e GenerationController, route, contract test, Composer script ve PP-M1-014 eşitlendi.
 - Kanıt: docs/evidence/20261210-generation-http-endpoint.md.
 - Açık: tarayıcıyla gerçek authenticated HTTP E2E; studio quote alma/onay akışı; worker provider submit/poll handler; private media teslim/indirme; multi-process idempotency stress; Hostinger DB/cron/SMTP; payment sandbox.
+
+
+### KALX-4 / DURX uygulama kaydı — 10.12.2026 (Outbox → queue → provider submit worker)
+- PP-M1-015 ve PP-M1-016 yazıldı.
+- GenerationSubmitHandler eklendi: job/offer/provider/quote doğrulama, job state RESERVED → QUEUED → SUBMITTING, request_sent_at ve deterministic attempt key kalıcı kaydı.
+- Provider submit çağrısı DB transaction kapatıldıktan sonra yapılır.
+- Kabul edilen mock submit external_task_id ile kaydedilir ve job PROVIDER_QUEUED olur.
+- Kesin provider reddinde job FAILED, kredi rezervasyonu serbest bırakılır ve çift kayıt ledger release yazılır.
+- Acceptance unknown veya request_sent_at sonrası process crash durumunda ikinci provider POST yapılmaz; job REVIEW_REQUIRED ve rezervasyon reconcile için korunur.
+- Duplicate queue teslimi accepted/review_required/terminal durumda yeni attempt veya provider POST üretmez.
+- QueueWorker UTC microsecond timestamp kullanacak şekilde düzeltildi; OutboxRelay DATETIME(6) ile aynı hassasiyet.
+- GitHub Actions run #241 SUCCESS: MariaDB 10.5.29 üzerinde outbox -> queue_tasks -> test-only MockVideoProvider submit -> provider_queued; tek attempt; duplicate delivery ikinci attempt üretmiyor.
+- Canlı BytePlus/Alibaba API çağrısı yapılmadı; tüm gerçek offers kapalı.
+- Kanıt: docs/evidence/20261210-provider-submit-worker.md.
+- Açık: definitive rejection/refund ve acceptance-unknown crash/reconcile için ayrı MariaDB senaryoları; provider poll worker; medya transfer/teslim; gerçek HTTP browser E2E; Hostinger production DB/cron/SMTP; payment sandbox.
