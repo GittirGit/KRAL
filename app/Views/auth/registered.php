@@ -1,0 +1,5 @@
+<div class="row justify-content-center"><div class="col-lg-7"><div class="card"><div class="card-body">
+<div class="empty"><div class="empty-icon"><span class="avatar avatar-xl bg-success-lt">✓</span></div><p class="empty-title">Hesap kaydı alındı</p><p class="empty-subtitle text-secondary">Hesabınızın açılması için e-posta adresinizi doğrulamanız gerekiyor. Gelen kutunuzu ve gereksiz posta klasörünü kontrol edin.</p>
+<?php if (($appConfig['env'] ?? '') === 'local' && !empty($verificationUrl)): ?><div class="alert alert-info text-break mt-3"><strong>Yalnız yerel test bağlantısı:</strong><br><a href="<?= htmlspecialchars($verificationUrl,ENT_QUOTES,'UTF-8') ?>"><?= htmlspecialchars($verificationUrl,ENT_QUOTES,'UTF-8') ?></a></div><?php endif; ?>
+<?php if (isset($mailSent) && !$mailSent): ?><div class="alert alert-warning">E-posta gönderim servisi bağlantıyı teslim edemedi. SMTP yapılandırması doğrulanmalıdır.</div><?php endif; ?>
+<a href="/login" class="btn btn-primary">Giriş sayfasına dön</a></div></div></div></div>
