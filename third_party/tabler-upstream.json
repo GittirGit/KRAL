@@ -1,0 +1,13 @@
+{
+  "repository": "https://github.com/tabler/tabler.git",
+  "tag": "@tabler/core@1.8.2",
+  "commit": "b040224aced2f74246ad65f7e0217a9fa22c7a9e",
+  "license": "MIT",
+  "license_file": "third_party/tabler/LICENSE",
+  "runtime_assets": [
+    "public/assets/vendor/tabler/css/tabler.min.css",
+    "public/assets/vendor/tabler/js/tabler.min.js"
+  ],
+  "verified_at": "2026-12-09",
+  "verification": "third_party/TABLER-SOURCE-VERIFICATION.md"
+}
