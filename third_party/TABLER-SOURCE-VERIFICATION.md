@@ -1,0 +1,16 @@
+# Tabler indirme ve kaynak doğrulama — 09.12.2026
+- Kaynak: https://github.com/tabler/tabler.git
+- Tag: @tabler/core@1.8.2
+- Commit: b040224aced2f74246ad65f7e0217a9fa22c7a9e (git ls-remote ve checkout HEAD eşleşti).
+- Git tracked files: 3238; git status --porcelain: 0 kayıt; clone exit 0.
+- Kaynak LICENSE: MIT; Copyright (c) 2018-2026 The Tabler Authors. SHA256 8AE01434D2466E421A196F97308A0876C4B9089C0DC5352BB4CC7BA68B12DBCD.
+- Derlenmiş paket: resmi npm @tabler/core 1.8.2; arşiv tabler-core-1.8.2.tgz, paket tabler-core/; registry SHA512 integrity eşleşti.
+- SHA512: sha512-81QEqbxAVnUX/yr/uy8nmEPes1344uNDAg4c/vArQkSv3xBtmhasrn59KK+7DPxqdWLx1KwI3upSE9nZip0juA==
+- Arşiv SHA256 B2F8735F8362EAF290E579342CA498DE7896DCA2A8862E9A03F9AA232A5CD201
+- dist/css/tabler.min.css: 764559 bytes; SHA256 AAAF6F11EFD416B738DA380F6F2239FF51185C4FB9244318B6352F8192B9E023
+- dist/js/tabler.min.js: 209321 bytes; SHA256 BFE153E7DC801BE7A62380CA1AFA6839562A7CD3F8B31B6697A69881E381BC66
+- package.json: @tabler/core 1.8.2, MIT; paket SHA256 7408D3C5FDD558B2544B663C1A55DB93696B3B2B1222A9107A5F59087B319F46
+- Paket arşivinde ayrı LICENSE dosyası bulunmadı; kaynak checkout LICENSE ve paket metadata ayrıca doğrulandı. Yayında MIT bildirimi kaynak LICENSE üzerinden korunacak. dist/libs eklentileri ayrıca denetlenecek; özellikle ApexCharts için MIT varsayılmayacak.
+- Yol haritası SHA256 FF15D28FEB863E5B9398A0A69D77FF307E05786279840CFE17785E4DC7900C3D
+- Port 8002: inceleme anında dinleyen bağlantı 0; sunucu başlatılmadı.
+- Node/npm script çalıştırılmadı, dependency kurulmadı, public docroot'a dosya kopyalanmadı. Uygulama kodu, DB, Git root, host kurulumu ve testler henüz yapılmadı.
