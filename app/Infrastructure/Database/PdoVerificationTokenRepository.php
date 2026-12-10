@@ -1,0 +1,11 @@
+<?php
+declare(strict_types=1);
+namespace Kral\Infrastructure\Database;
+use Kral\Domain\Auth\VerificationTokenRepository;use PDO;use RuntimeException;use Throwable;
+final class PdoVerificationTokenRepository implements VerificationTokenRepository
+{
+ public function __construct(private readonly PDO $pdo){}
+ public function issue(int $userId,string $tokenHash,string $expiresAt):void{$owns=!$this->pdo->inTransaction();if($owns)$this->pdo->beginTransaction();try{$r=$this->pdo->prepare("UPDATE auth_tokens SET used_at=:now WHERE user_id=:user_id AND purpose='email_verify' AND used_at IS NULL");$r->execute(['now'=>gmdate('Y-m-d H:i:s'),'user_id'=>$userId]);$i=$this->pdo->prepare("INSERT INTO auth_tokens (user_id,purpose,token_hash,expires_at) VALUES (:user_id,'email_verify',:token_hash,:expires_at)");$i->execute(['user_id'=>$userId,'token_hash'=>$tokenHash,'expires_at'=>$expiresAt]);if($owns)$this->pdo->commit();}catch(Throwable $e){if($owns&&$this->pdo->inTransaction())$this->pdo->rollBack();throw $e;}}
+ public function consume(string $tokenHash,string $now):?int{$this->pdo->beginTransaction();try{$lock=$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='mysql'?' FOR UPDATE':'';$q=$this->pdo->prepare("SELECT id,user_id FROM auth_tokens WHERE purpose='email_verify' AND token_hash=:token_hash AND used_at IS NULL AND expires_at>:now LIMIT 1".$lock);$q->execute(['token_hash'=>$tokenHash,'now'=>$now]);$r=$q->fetch();if(!is_array($r)){$this->pdo->commit();return null;}$m=$this->pdo->prepare('UPDATE auth_tokens SET used_at=:now WHERE id=:id AND used_at IS NULL');$m->execute(['now'=>$now,'id'=>$r['id']]);if($m->rowCount()!==1){$this->pdo->rollBack();return null;}$a=$this->pdo->prepare("UPDATE users SET status='active',verified_at=:now WHERE id=:user_id AND status='pending'");$a->execute(['now'=>$now,'user_id'=>$r['user_id']]);if($a->rowCount()!==1){$this->pdo->rollBack();return null;}$this->pdo->commit();return (int)$r['user_id'];}catch(Throwable $e){if($this->pdo->inTransaction())$this->pdo->rollBack();throw $e;}}
+ public function activateUser(int $userId):void{$s=$this->pdo->prepare("UPDATE users SET status='active',verified_at=:now WHERE id=:id AND status='pending'");$s->execute(['now'=>gmdate('Y-m-d H:i:s'),'id'=>$userId]);if($s->rowCount()!==1)throw new RuntimeException('User could not be activated.');}
+}
