@@ -48,3 +48,5 @@ Uygulama kuralı: Bu PP'ler ilgili kod ve kanıtla tamamlanmadan yol haritası k
 - PP-M1-014: Kimlik doğrulamalı POST /api/v1/jobs generation endpoint.
 - PP-M1-015: Güvenli provider submit worker; acceptance-unknown durumunda tekrar ücretli POST engeli.
 - PP-M1-016: Outbox relay ve queue worker arasında UTC microsecond scheduling uyumu.
+- PP-M1-015: Güvenli provider submit worker ve acceptance-unknown tekrar engeli.
+- PP-M1-016: Queue worker UTC microsecond claim zamanları.
