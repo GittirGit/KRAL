@@ -30,3 +30,5 @@ Uygulama kuralı: Bu PP'ler ilgili kod ve kanıtla tamamlanmadan yol haritası k
 - PP-M1-004: PDO native prepared statement placeholder uyumluluğu.
 - PP-M1-005: Güvenli, opt-in outbox relay CLI.
 - PP-M3-003: Medya kopyalama sonrası byte-count ve SHA-256 bütünlüğü.
+
+- PP-M0-004: Sabitlenmiş Tabler 1.8.2 runtime asset kurulumu ve bütünlük doğrulaması.
