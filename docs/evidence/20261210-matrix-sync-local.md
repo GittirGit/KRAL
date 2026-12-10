@@ -32,3 +32,11 @@ The GitHub main tree contained 180 text/source files at the synchronization chec
 - GitHub Actions MariaDB is disposable CI only; MATRIX/Hostinger production DB was not touched.
 - Hostinger hPanel, SMTP, production cron, real provider APIs, payment sandbox, customer-facing generation route and live video delivery remain unverified.
 - Binary Tabler archive and local screenshot evidence remain local-only where the GitHub contents API cannot upload binary data.
+
+## Additional MATRIX live checks
+- Local PHP server remained running at 127.0.0.1:8002; it was not restarted or stopped.
+- GET /, /models, /roadmap and local Tabler CSS returned HTTP 200.
+- Unknown route returned HTTP 404.
+- Process inspection found local mariadbd.exe uses C:\\codes\\kingoseo-mariadb\\data\\my.ini. This is the KING/KingoSEO MariaDB service, not KRAL. It was deliberately not connected to or modified.
+- No KRAL .env/dedicated DB credentials were available; local MariaDB integration was therefore not attempted.
+- Latest GitHub Actions run #226: SUCCESS after local synchronization evidence update.
