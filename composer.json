@@ -39,7 +39,8 @@
     "test:sql-parser": "@php tests/Unit/sql_script_parser_smoke.php",
     "test:migration-parser": "@php tests/Security/migration_sql_parser_smoke.php",
     "check:syntax": "@php bin/lint.php",
-    "relay:outbox": "@php bin/relay-outbox.php"
+    "relay:outbox": "@php bin/relay-outbox.php",
+    "assets:tabler": "@php bin/install-tabler-assets.php"
   },
   "config": {
     "sort-packages": true,
