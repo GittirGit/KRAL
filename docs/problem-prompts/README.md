@@ -40,3 +40,7 @@ Uygulama kuralı: Bu PP'ler ilgili kod ve kanıtla tamamlanmadan yol haritası k
 
 - PP-M1-008: İzole MariaDB 10.5 CI migration ve native PDO entegrasyonu.
 - PP-M1-009: DATETIME(6) microsecond precision ile outbox scheduling/claim uyumu.
+
+- PP-M1-010: Tek transaction içinde quote, wallet reservation, job, çift kayıt ledger ve outbox.
+- PP-M1-011: Quote row lock sonrasında eşzamanlı idempotency re-check.
+- PP-M1-012: MariaDB CHAR(26) public_id fixture uzunluğu.
