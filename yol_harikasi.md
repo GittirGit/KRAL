@@ -475,3 +475,15 @@ Bu bölüm kanonik yol haritasını değiştirmez; gerçek uygulama ve doğrulam
 - Yerel Git index/çalışma durumu korunmuştur: yeni eşitlenen dosyalar untracked, mevcut 144 dosyalık başlangıç indexi ve önceki staged/modified değişiklikler korunmuştur. Commit/reset/clean/stash/push yapılmadı.
 - Kanıt: docs/evidence/20261210-matrix-sync-local.md.
 - Açık: gerçek Hostinger hPanel/DB/backup/cron/SMTP; müşteri HTTP generation endpoint entegrasyonu; worker provider-submit handler; çoklu process submit stres testi; media ownership/signed download/retention; ödeme sandbox; live provider price/license/quality.
+
+
+### KALX-4 / DURX uygulama kaydı — 10.12.2026 (Müşteri üretim API endpoint'i)
+- PP-M1-014 yazıldı: kimlik doğrulamalı POST /api/v1/jobs endpoint'i.
+- public/index.php içine POST /api/v1/jobs route eklendi; GenerationController persistent SessionAuthenticator ve PdoSessionRepository ile aktif oturumu doğrular.
+- CSRF header, cross-site fetch rejection, JSON Content-Type, 16 KiB body sınırı, quote ID/client request ID/açık confirm doğrulaması eklendi. Kullanıcı ID'si request body'den alınmaz; kredi tutarı veya provider model ID istemciden kabul edilmez.
+- Controller, SubmitGeneration use case'ini çağırır; HTTP request içinde provider API çağrısı yok. 202/401/419/409/503 JSON cevapları ve no-store başlıkları.
+- Contract smoke test: route wiring, CSRF, session auth, cross-site koruması, body limit ve client kredi alanının kabul edilmediği doğrulandı.
+- GitHub Actions run #222 SUCCESS: PHP 8.3, Tabler asset integrity, lint, 24 smoke test, MariaDB 10.5 integration, migration/outbox CLI guards PASS.
+- Yerel MATRIX'e GenerationController, route, contract test, Composer script ve PP-M1-014 eşitlendi.
+- Kanıt: docs/evidence/20261210-generation-http-endpoint.md.
+- Açık: tarayıcıyla gerçek authenticated HTTP E2E; studio quote alma/onay akışı; worker provider submit/poll handler; private media teslim/indirme; multi-process idempotency stress; Hostinger DB/cron/SMTP; payment sandbox.
