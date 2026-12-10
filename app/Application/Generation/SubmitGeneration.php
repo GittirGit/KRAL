@@ -69,6 +69,21 @@ final class SubmitGeneration
             $quoteQuery->execute(['public_id'=>$quotePublicId,'user_id'=>$userId]);
             $quote = $quoteQuery->fetch(PDO::FETCH_ASSOC);
             if (!is_array($quote)) throw new DomainException('Quote was not found for this account.');
+
+            // Re-check after acquiring the quote lock: a parallel request with the same
+            // idempotency key may have committed while this request waited for the lock.
+            $concurrent = $this->pdo->prepare(
+                'SELECT id,public_id,state,reserved_units,quote_id FROM jobs WHERE user_id=:user_id AND client_request_key=:request_key LIMIT 1'
+            );
+            $concurrent->execute(['user_id'=>$userId,'request_key'=>$clientRequestKey]);
+            $concurrentJob = $concurrent->fetch(PDO::FETCH_ASSOC);
+            if (is_array($concurrentJob)) {
+                if ((int)$concurrentJob['quote_id'] !== (int)$quote['id']) {
+                    throw new DomainException('Idempotency key was already used for another quote.');
+                }
+                $this->pdo->commit();
+                return new GenerationSubmission((int)$concurrentJob['id'],(string)$concurrentJob['public_id'],(string)$concurrentJob['state'],(int)$concurrentJob['reserved_units'],true);
+            }
             if ($quote['used_at'] !== null) throw new DomainException('Quote has already been used.');
             if (strtotime((string)$quote['expires_at'].' UTC') <= time()) throw new DomainException('Quote has expired.');
             if ((int)$quote['offer_enabled'] !== 1 || (string)$quote['model_status'] !== 'active' || (int)$quote['provider_enabled'] !== 1) {
