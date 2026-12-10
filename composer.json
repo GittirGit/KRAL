@@ -40,7 +40,8 @@
     "test:migration-parser": "@php tests/Security/migration_sql_parser_smoke.php",
     "check:syntax": "@php bin/lint.php",
     "relay:outbox": "@php bin/relay-outbox.php",
-    "assets:tabler": "@php bin/install-tabler-assets.php"
+    "assets:tabler": "@php bin/install-tabler-assets.php",
+    "test:generation-http": "@php tests/Contract/generation_http_contract_smoke.php"
   },
   "config": {
     "sort-packages": true,
