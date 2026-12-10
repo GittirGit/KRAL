@@ -182,4 +182,72 @@ $quoteInsert->execute(['public'=>'QUOTEEXPIRED00000000000000','user'=>$userId,'o
 $expiredRejected=false;try{$submitter->submit($userId,'QUOTEEXPIRED00000000000000','client-request-ci-0003',true);}catch(\DomainException){$expiredRejected=true;}if(!$expiredRejected)throw new RuntimeException('Expired quote was accepted.');
 echo "PASS: atomic generation submission, quote expiry, wallet reserve, balanced ledger, outbox, idempotent replay and insufficient credit rejection.\n";
 
+$fakeProvider = new class implements \Kral\Providers\Contracts\VideoProvider {
+    public int $submitCalls = 0;
+    public bool $transactionOpenDuringSubmit = false;
+    public string $mode = 'reject';
+    public function key(): string { return 'ci-fake'; }
+    public function validate(array $input, array $offer): \Kral\Providers\Contracts\ValidationResult { return new \Kral\Providers\Contracts\ValidationResult(true); }
+    public function estimate(array $input, array $tariff): \Kral\Providers\Contracts\CostEstimate { return new \Kral\Providers\Contracts\CostEstimate(false, null, 'test-only'); }
+    public function submit(array $input, string $idempotencyKey, array $offer): \Kral\Providers\Contracts\SubmitResult {
+        $this->submitCalls++;
+        $this->transactionOpenDuringSubmit = $GLOBALS['kral_test_pdo']->inTransaction();
+        if ($this->mode === 'unknown') return new \Kral\Providers\Contracts\SubmitResult(false, null, 'timeout', true);
+        return new \Kral\Providers\Contracts\SubmitResult(false, null, 'definitive_rejection', false);
+    }
+    public function poll(string $externalTaskId, array $offer): \Kral\Providers\Contracts\ProviderStatus { return new \Kral\Providers\Contracts\ProviderStatus('unknown'); }
+    public function cancel(string $externalTaskId, array $offer): \Kral\Providers\Contracts\CancelResult { return new \Kral\Providers\Contracts\CancelResult(false, false, 'unsupported'); }
+    public function normalizeCallback(string $rawBody, array $headers, array $offer): \Kral\Providers\Contracts\EventResult { return new \Kral\Providers\Contracts\EventResult(false); }
+    public function health(array $offer): \Kral\Providers\Contracts\HealthResult { return new \Kral\Providers\Contracts\HealthResult('test'); }
+};
+$GLOBALS['kral_test_pdo'] = $pdo;
+$pdo->prepare("UPDATE providers SET adapter_key='ci-fake' WHERE id=:id")->execute(['id'=>$providerId]);
+$failureRegistry = new AdapterRegistry(true, [$fakeProvider]);
+$failureHandler = new GenerationSubmitHandler($pdo, $failureRegistry);
+
+$seedQuote = static function (string $publicId, string $hash, int $units) use ($quoteInsert, $userId, $offerId, $tariffId, $future): void {
+    $quoteInsert->execute(['public'=>$publicId,'user'=>$userId,'offer'=>$offerId,'tariff'=>$tariffId,'hash'=>hash('sha256',$hash),'params'=>'{"prompt":"failure branch"}','units'=>$units,'expiry'=>$future]);
+};
+$seedJob = static function (string $quotePublicId, string $requestKey) use ($submitter, $userId): int {
+    return $submitter->submit($userId,$quotePublicId,$requestKey,true)->jobId;
+};
+$queueTask = static function (int $jobId, string $dedupe) use ($pdo): QueueTask {
+    $pdo->prepare("INSERT INTO queue_tasks(task_kind,entity_id,dedupe_key,state,run_after,attempts,max_attempts) VALUES('generation.submit',:job,:dedupe,'queued',UTC_TIMESTAMP(6),0,3)")
+        ->execute(['job'=>$jobId,'dedupe'=>$dedupe]);
+    return new QueueTask((int)$pdo->lastInsertId(),'generation.submit',$jobId,$dedupe,1,3,'test-lease-'.$jobId);
+};
+
+$seedQuote('QUOTEREJECT00000000000000001','reject-case',50);
+$rejectJobId=$seedJob('QUOTEREJECT00000000000000001','client-request-reject-0001');
+$rejectTask=$queueTask($rejectJobId,'ci:reject:'.$rejectJobId);
+$failureHandler->handle($rejectTask);
+$rejectState=$pdo->prepare('SELECT state,reserved_units FROM jobs WHERE id=:id');
+$rejectState->execute(['id'=>$rejectJobId]);$rejectRow=$rejectState->fetch(PDO::FETCH_ASSOC);
+if($rejectRow['state']!=='failed'||(int)$rejectRow['reserved_units']!==50)throw new RuntimeException('Definitive provider rejection did not fail job and preserve audit reservation amount.');
+$rejectWallet=$pdo->query('SELECT available_units,reserved_units FROM wallets WHERE user_id='.$userId)->fetch(PDO::FETCH_ASSOC);
+if((int)$rejectWallet['available_units']!==400||(int)$rejectWallet['reserved_units']!==0)throw new RuntimeException('Definitive rejection did not release reserved credits.');
+$rejectLedger=$pdo->prepare("SELECT COUNT(*),COALESCE(SUM(le.delta_units),0) FROM ledger_entries le INNER JOIN ledger_transactions lt ON lt.id=le.transaction_id WHERE lt.job_id=:job AND lt.transaction_type='release'");
+$rejectLedger->execute(['job'=>$rejectJobId]);$rejectLedgerRow=$rejectLedger->fetch(PDO::FETCH_NUM);
+if((int)$rejectLedgerRow[0]!==2||(int)$rejectLedgerRow[1]!==0)throw new RuntimeException('Definitive rejection ledger release is not balanced.');
+$rejectCalls=$fakeProvider->submitCalls;$failureHandler->handle($rejectTask);
+if($fakeProvider->submitCalls!==$rejectCalls)throw new RuntimeException('Duplicate definitive rejection delivery caused another provider POST.');
+
+$fakeProvider->mode='unknown';
+$seedQuote('QUOTEUNKNOWN00000000000000001','unknown-case',40);
+$unknownJobId=$seedJob('QUOTEUNKNOWN00000000000000001','client-request-unknown-0001');
+$unknownTask=$queueTask($unknownJobId,'ci:unknown:'.$unknownJobId);
+$failureHandler->handle($unknownTask);
+$unknownState=$pdo->prepare('SELECT state,reserved_units FROM jobs WHERE id=:id');$unknownState->execute(['id'=>$unknownJobId]);$unknownRow=$unknownState->fetch(PDO::FETCH_ASSOC);
+if($unknownRow['state']!=='review_required'||(int)$unknownRow['reserved_units']!==40)throw new RuntimeException('Ambiguous acceptance did not preserve job for review.');
+$unknownWallet=$pdo->query('SELECT available_units,reserved_units FROM wallets WHERE user_id='.$userId)->fetch(PDO::FETCH_ASSOC);
+if((int)$unknownWallet['available_units']!==360||(int)$unknownWallet['reserved_units']!==40)throw new RuntimeException('Ambiguous acceptance incorrectly released credits.');
+$unknownAttempt=$pdo->prepare("SELECT acceptance_status,attempt_state FROM job_attempts WHERE job_id=:job");$unknownAttempt->execute(['job'=>$unknownJobId]);$unknownAttemptRow=$unknownAttempt->fetch(PDO::FETCH_ASSOC);
+if($unknownAttemptRow['acceptance_status']!=='unknown'||$unknownAttemptRow['attempt_state']!=='review_required')throw new RuntimeException('Ambiguous provider attempt state not persisted.');
+$unknownCalls=$fakeProvider->submitCalls;$failureHandler->handle($unknownTask);
+if($fakeProvider->submitCalls!==$unknownCalls)throw new RuntimeException('Duplicate ambiguous acceptance delivery caused a second provider POST.');
+if($fakeProvider->transactionOpenDuringSubmit)throw new RuntimeException('Provider network call occurred inside a database transaction.');
+
+echo "PASS: MariaDB definitive provider rejection releases credits with balanced ledger; ambiguous acceptance preserves reservation and never resubmits.\\n";
+
+
 echo "PASS: MariaDB 10.5 migrations, second-run idempotency, FK inventory, PDO native queue/outbox prepares, two-connection lease ownership and checksum drift rejection.\n";
