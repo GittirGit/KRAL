@@ -1,0 +1,24 @@
+<?php
+declare(strict_types=1);
+require dirname(__DIR__,2).'/vendor/autoload.php';
+use Kral\Application\Queue\QueueTaskHandler;use Kral\Application\Queue\QueueWorker;use Kral\Domain\Queue\QueueTask;use Kral\Infrastructure\Queue\PdoQueueTaskRepository;
+$pdo=new PDO('sqlite::memory:',null,null,[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
+$pdo->exec("CREATE TABLE queue_tasks(id INTEGER PRIMARY KEY AUTOINCREMENT,task_kind TEXT NOT NULL,entity_id INTEGER NOT NULL,dedupe_key TEXT NOT NULL UNIQUE,state TEXT NOT NULL DEFAULT 'queued',run_after TEXT NOT NULL,lease_until TEXT NULL,lease_token TEXT NULL,attempts INTEGER NOT NULL DEFAULT 0,max_attempts INTEGER NOT NULL DEFAULT 8,last_error_code TEXT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP)");
+$repo=new PdoQueueTaskRepository($pdo);$now=gmdate('Y-m-d H:i:s');$future=gmdate('Y-m-d H:i:s',time()+3600);
+if(!$repo->enqueue('generation.mock',12,'job:12:submit',$future,2))throw new RuntimeException('Future enqueue failed.');
+if($repo->claim($now,gmdate('Y-m-d H:i:s',time()+120))!==null)throw new RuntimeException('Future task claimed early.');
+if(!$repo->enqueue('generation.mock',11,'job:11:submit',$now,2))throw new RuntimeException('Due enqueue failed.');
+if($repo->enqueue('generation.mock',11,'job:11:submit',$now,2))throw new RuntimeException('Duplicate dedupe accepted.');
+$task=$repo->claim($now,gmdate('Y-m-d H:i:s',time()+120));if($task===null||$task->entityId!==11||$task->attempts!==1)throw new RuntimeException('Queue claim failed.');
+if($repo->complete($task->id,'wrong-token'))throw new RuntimeException('Wrong lease token completed task.');
+$bad=false;try{$repo->claim($now,gmdate('Y-m-d H:i:s',time()-1));}catch(RuntimeException){$bad=true;}if(!$bad)throw new RuntimeException('Expired lease accepted.');
+if(!$repo->fail($task->id,$task->leaseToken,$now,'provider_timeout',1,30))throw new RuntimeException('Retry failure not recorded.');
+$state=$pdo->query("SELECT state,attempts,last_error_code FROM queue_tasks WHERE id=".$task->id)->fetch();if($state['state']!=='queued'||(int)$state['attempts']!==1||$state['last_error_code']!=='provider_timeout')throw new RuntimeException('Retry state incorrect.');
+$pdo->exec("UPDATE queue_tasks SET run_after='2000-01-01 00:00:00' WHERE id=".$task->id);$second=$repo->claim($now,gmdate('Y-m-d H:i:s',time()+120));if($second===null||$second->attempts!==2)throw new RuntimeException('Second attempt not claimed.');
+if(!$repo->fail($second->id,$second->leaseToken,$now,'provider_failed',1,30))throw new RuntimeException('Dead letter not recorded.');
+if($pdo->query("SELECT state FROM queue_tasks WHERE id=".$second->id)->fetchColumn()!=='dead')throw new RuntimeException('Max attempt not dead-lettered.');
+$pdo->exec("INSERT INTO queue_tasks(task_kind,entity_id,dedupe_key,state,run_after,lease_until,lease_token,attempts,max_attempts) VALUES('generation.mock',13,'job:13:expired','running','2000-01-01 00:00:00','2000-01-01 00:00:01','expired-token',1,3)");
+if($repo->recoverExpired($now)!==1||$pdo->query("SELECT state FROM queue_tasks WHERE entity_id=13")->fetchColumn()!=='queued')throw new RuntimeException('Expired lease recovery failed.');
+$repo->enqueue('generation.mock',20,'job:20:worker',$now,3);$handler=new class implements QueueTaskHandler{public array $handled=[];public function supports(string $kind):bool{return $kind==='generation.mock';}public function handle(QueueTask $task):void{$this->handled[]=$task->entityId;}};
+$stats=(new QueueWorker($repo,[$handler]))->runBatch(10);if($stats['claimed']!==2||$stats['completed']!==2||$handler->handled!==[13,20])throw new RuntimeException('Worker dispatch failed.');
+echo "PASS: queue dedupe, lease, retry/backoff, dead-letter, recovery and worker dispatch.\n";
