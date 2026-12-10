@@ -1,0 +1,33 @@
+name: KRAL PHP CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  php-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, mbstring, openssl, pdo, pdo_sqlite, pdo_mysql
+          coverage: none
+      - name: Validate Composer metadata
+        run: composer validate --strict --no-check-publish
+      - name: PHP syntax
+        run: php bin/lint.php
+      - name: Unit and integration smoke tests
+        run: |
+          for test in tests/Unit/*_smoke.php tests/Contract/*_smoke.php tests/Security/*_smoke.php tests/Integration/*_smoke.php; do
+            echo "== $test =="
+            php "$test"
+          done
+      - name: Migration CLI stays opt-in
+        run: |
+          set +e
+          php bin/migrate.php
+          code=$?
+          set -e
+          test "$code" -eq 2
