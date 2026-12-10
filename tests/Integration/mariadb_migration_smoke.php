@@ -217,8 +217,8 @@ $queueTask = static function (int $jobId, string $dedupe) use ($pdo): QueueTask 
     return new QueueTask((int)$pdo->lastInsertId(),'generation.submit',$jobId,$dedupe,1,3,'test-lease-'.$jobId);
 };
 
-$seedQuote('QUOTEREJECT00000000000000001','reject-case',50);
-$rejectJobId=$seedJob('QUOTEREJECT00000000000000001','client-request-reject-0001');
+$seedQuote('QREJECT0000000000000000000','reject-case',50);
+$rejectJobId=$seedJob('QREJECT0000000000000000000','client-request-reject-0001');
 $rejectTask=$queueTask($rejectJobId,'ci:reject:'.$rejectJobId);
 $walletBeforeReject=$pdo->query('SELECT available_units,reserved_units FROM wallets WHERE user_id='.$userId)->fetch(PDO::FETCH_ASSOC);
 $failureHandler->handle($rejectTask);
@@ -234,8 +234,8 @@ $rejectCalls=$fakeProvider->submitCalls;$failureHandler->handle($rejectTask);
 if($fakeProvider->submitCalls!==$rejectCalls)throw new RuntimeException('Duplicate definitive rejection delivery caused another provider POST.');
 
 $fakeProvider->mode='unknown';
-$seedQuote('QUOTEUNKNOWN00000000000000001','unknown-case',40);
-$unknownJobId=$seedJob('QUOTEUNKNOWN00000000000000001','client-request-unknown-0001');
+$seedQuote('QUNKNOWN000000000000000000','unknown-case',40);
+$unknownJobId=$seedJob('QUNKNOWN000000000000000000','client-request-unknown-0001');
 $unknownTask=$queueTask($unknownJobId,'ci:unknown:'.$unknownJobId);
 $walletBeforeUnknown=$pdo->query('SELECT available_units,reserved_units FROM wallets WHERE user_id='.$userId)->fetch(PDO::FETCH_ASSOC);
 $failureHandler->handle($unknownTask);
