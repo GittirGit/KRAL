@@ -1,0 +1,1 @@
+<div class="alert alert-info">Yönetim alanı rol kontrolünden geçmiştir. Yönetim işlemleri henüz etkinleştirilmemiştir.</div><div class="card"><div class="card-body"><h3 class="card-title">KRAL yönetimi</h3><p class="text-secondary mb-0">Sağlayıcı, model, tarife, kullanıcı ve denetim ekranları sonraki aşamalarda eklenecek.</p></div></div>
