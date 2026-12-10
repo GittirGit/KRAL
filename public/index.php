@@ -18,4 +18,14 @@ $router->post('/verify',static function()use($auth,$unavailable):void{try{$auth(
 $router->get('/account',static function()use($auth,$unavailable):void{try{$auth()->account();}catch(Throwable){$unavailable();}});
 $router->get('/admin',static function()use($auth,$unavailable):void{try{$auth()->admin();}catch(Throwable){$unavailable();}});
 $router->post('/logout',static function()use($auth,$unavailable):void{try{$auth()->logout();}catch(Throwable){$unavailable();}});
+$router->post('/api/v1/jobs',static function()use(&$pdo,$root):void{
+ try{
+  if(!$pdo instanceof PDO)$pdo=Connection::fromEnvironment(require $root.'/config/db.php');
+  $controller=new GenerationController($pdo,new SessionAuthenticator(new PdoSessionRepository($pdo)));
+  $controller->submit();
+ }catch(Throwable){
+  http_response_code(503);header('Content-Type: application/json; charset=utf-8');header('Cache-Control: no-store, private');
+  echo json_encode(['status'=>503,'error'=>['code'=>'generation_unavailable','message'=>'İş şu anda kabul edilemiyor.']]);
+ }
+});
 $router->dispatch($_SERVER['REQUEST_METHOD']??'GET',parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/');
