@@ -17,6 +17,7 @@ $message=$outbox->claim($now,gmdate('Y-m-d H:i:s',time()+120));if($message===nul
 if(!$outbox->markFailed($message->id,$message->leaseToken,$now,'temporary_relay_failure',1,10))throw new RuntimeException('Outbox retry state not saved.');
 $state=$pdo->query("SELECT state,last_error_code FROM outbox_messages WHERE event_key='job.created:2'")->fetch();if($state['state']!=='pending'||$state['last_error_code']!=='temporary_relay_failure')throw new RuntimeException('Outbox retry metadata mismatch.');
 $bad=false;try{$outbox->append('bad','generation.submit',3,'bad:3',['unsafe'=>str_repeat('x',70000)]);}catch(RuntimeException){$bad=true;}if(!$bad)throw new RuntimeException('Oversized outbox payload accepted.');
+$pdo->exec("UPDATE outbox_messages SET available_at='2099-01-01 00:00:00' WHERE event_key='job.created:2'");
 $outbox->append('job.created:3','generation.submit',3,'job:3:submit',['job_id'=>3],1);
 $crashed=$outbox->claim($now,gmdate('Y-m-d H:i:s',time()+1));if($crashed===null||$crashed->entityId!==3)throw new RuntimeException('Final-attempt outbox lease was not claimed.');
 $recoveredAt=gmdate('Y-m-d H:i:s',time()+3);
