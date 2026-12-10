@@ -1,0 +1,3 @@
+# KALX-4 / AGENT 01 — MariaDB ve migration güvenliği
+
+Yalnız `bin/migrate.php`, `app/Infrastructure/Database/SqlScriptParser.php`, `database/migrations/**` ve migration testleri üzerinde çalış. KRAL dışındaki DB'lere bağlanma. `.env` yoksa DB bağlantısı kurma. Ayrı `DB_NAME=kral`, `DB_USER=kral_app` ve boş/izole şema doğrulanmadan DDL çalıştırma. MariaDB DDL implicit commit davranışını hesaba kat; applying/applied/failed durumlarını ve checksum'u kaydet; failed migration otomatik tekrarlanmasın. SQL parser quoted semicolon ve yorumları doğru ele alsın. Auth, provider, UI, composer ve public giriş dosyalarını değiştirme. MariaDB yoksa yalnız fixture testlerini raporla; gerçek DB PASS iddiası yok.
