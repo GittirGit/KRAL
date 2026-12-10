@@ -1,0 +1,1 @@
+<div class="empty"><div class="empty-icon"><span class="avatar avatar-xl bg-secondary-lt">404</span></div><p class="empty-title">Sayfa bulunamadı</p><p class="empty-subtitle text-secondary">İstediğin adres KRAL içinde tanımlı değil.</p><div class="empty-action"><a class="btn btn-primary" href="/">Ana sayfaya dön</a></div></div>
