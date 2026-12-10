@@ -11,6 +11,7 @@ use Kral\Domain\Queue\QueueTaskRepository;
 use Kral\Infrastructure\Database\Connection;
 use Kral\Infrastructure\Queue\PdoOutboxRepository;
 use Kral\Infrastructure\Queue\PdoQueueTaskRepository;
+use Kral\Providers\Registry\AdapterRegistry;
 
 $root = dirname(__DIR__, 2);
 $env = getenv();
