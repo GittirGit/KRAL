@@ -251,5 +251,23 @@ if($fakeProvider->transactionOpenDuringSubmit)throw new RuntimeException('Provid
 
 echo "PASS: MariaDB definitive provider rejection releases credits with balanced ledger; ambiguous acceptance preserves reservation and never resubmits.\\n";
 
+$seedQuote('QCRASH00000000000000000000','crash-after-send',30);
+$crashJobId=$seedJob('QCRASH00000000000000000000','client-request-crash-0001');
+$pdo->prepare("UPDATE jobs SET state='submitting' WHERE id=:id")->execute(['id'=>$crashJobId]);
+$crashAttempt=$pdo->prepare("INSERT INTO job_attempts(job_id,attempt_no,provider_id,offer_id,provider_idempotency_key,request_sent_at,acceptance_status,attempt_state,request_hash) VALUES(:job,1,:provider,:offer,:key,UTC_TIMESTAMP(6),'sent','submitting',:hash)");
+$crashAttempt->execute(['job'=>$crashJobId,'provider'=>$providerId,'offer'=>$offerId,'key'=>'kral-job-'.$crashJobId.'-attempt-1','hash'=>hash('sha256','crash-after-send')]);
+$crashTask=$queueTask($crashJobId,'ci:crash:'.$crashJobId);
+$walletBeforeCrash=$pdo->query('SELECT available_units,reserved_units FROM wallets WHERE user_id='.$userId)->fetch(PDO::FETCH_ASSOC);
+$callsBeforeCrash=$fakeProvider->submitCalls;
+$failureHandler->handle($crashTask);
+$crashState=$pdo->prepare('SELECT state,reserved_units FROM jobs WHERE id=:id');$crashState->execute(['id'=>$crashJobId]);$crashRow=$crashState->fetch(PDO::FETCH_ASSOC);
+if($crashRow['state']!=='review_required'||(int)$crashRow['reserved_units']!==30)throw new RuntimeException('Crash-after-send job was not moved to review with reservation intact.');
+$walletAfterCrash=$pdo->query('SELECT available_units,reserved_units FROM wallets WHERE user_id='.$userId)->fetch(PDO::FETCH_ASSOC);
+if((int)$walletAfterCrash['available_units']!==(int)$walletBeforeCrash['available_units']||(int)$walletAfterCrash['reserved_units']!==(int)$walletBeforeCrash['reserved_units'])throw new RuntimeException('Crash-after-send changed wallet balances.');
+if($fakeProvider->submitCalls!==$callsBeforeCrash)throw new RuntimeException('Crash-after-send caused a second provider POST.');
+$failureHandler->handle($crashTask);
+if($fakeProvider->submitCalls!==$callsBeforeCrash)throw new RuntimeException('Duplicate crash recovery caused a second provider POST.');
+
+
 
 echo "PASS: MariaDB 10.5 migrations, second-run idempotency, FK inventory, PDO native queue/outbox prepares, two-connection lease ownership and checksum drift rejection.\n";
