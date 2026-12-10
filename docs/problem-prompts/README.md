@@ -45,3 +45,4 @@ Uygulama kuralı: Bu PP'ler ilgili kod ve kanıtla tamamlanmadan yol haritası k
 - PP-M1-011: Quote row lock sonrasında eşzamanlı idempotency re-check.
 - PP-M1-012: MariaDB CHAR(26) public_id fixture uzunluğu.
 - PP-M1-013: PDO fetchColumn ile SQL NULL ve satır bulunmama ayrımının doğru test edilmesi.
+- PP-M1-014: Kimlik doğrulamalı POST /api/v1/jobs generation endpoint.
