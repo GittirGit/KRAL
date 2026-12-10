@@ -49,7 +49,7 @@ final class GenerationSubmitHandler implements QueueTaskHandler
             }
 
             $state = JobState::from((string)$job['state']);
-            if (in_array($state,[JobState::PROVIDER_QUEUED,JobState::RUNNING,JobState::RESULT_PENDING,JobState::DELIVERING,JobState::SUCCEEDED],true)) {
+            if ($state->isTerminal() || $state===JobState::REVIEW_REQUIRED || in_array($state,[JobState::PROVIDER_QUEUED,JobState::RUNNING,JobState::RESULT_PENDING,JobState::DELIVERING],true)) {
                 $this->pdo->commit();
                 return;
             }
@@ -169,10 +169,10 @@ final class GenerationSubmitHandler implements QueueTaskHandler
         $event->execute(['job'=>$jobId,'event'=>$eventKey,'old'=>$from->value,'new'=>$to->value,'payload'=>json_encode(['error_code'=>$errorCode],JSON_THROW_ON_ERROR)]);
     }
 
-    private function failAndRelease(array $job,string $reason):void
+    private function failAndRelease(array $job,string $reason,JobState $fromState=JobState::RESERVED):void
     {
         $jobId=(int)$job['id'];$userId=(int)$job['user_id'];$units=(int)$job['reserved_units'];
-        $this->setJobState($jobId,JobState::RESERVED,JobState::FAILED,$reason,'job:'.$jobId.':failed');
+        $this->setJobState($jobId,$fromState,JobState::FAILED,$reason,'job:'.$jobId.':failed');
         $wallet=$this->pdo->prepare('UPDATE wallets SET available_units=available_units+:available,reserved_units=reserved_units-:reserved,version=version+1 WHERE user_id=:user_id AND reserved_units>=:minimum');
         $wallet->execute(['available'=>$units,'reserved'=>$units,'user_id'=>$userId,'minimum'=>$units]);
         if($wallet->rowCount()!==1)throw new RuntimeException('Reserved credits could not be released safely.');
@@ -218,7 +218,7 @@ final class GenerationSubmitHandler implements QueueTaskHandler
             if(!is_array($job))throw new RuntimeException('Generation job disappeared after provider rejection.');
             $job['id']=(int)$job['id'];$job['user_id']=(int)$job['user_id'];$job['reserved_units']=(int)$job['reserved_units'];
             $job['state']=(string)$job['state'];
-            $this->failAndRelease($job,preg_match('/^[a-z0-9_.-]{1,80}$/',$safeCode)?$safeCode:'provider_rejected');
+            $this->failAndRelease($job,preg_match('/^[a-z0-9_.-]{1,80}$/',$safeCode)?$safeCode:'provider_rejected',JobState::SUBMITTING);
             $this->pdo->commit();
         }catch(Throwable $e){if($this->pdo->inTransaction())$this->pdo->rollBack();throw $e;}
     }
