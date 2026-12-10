@@ -441,3 +441,12 @@ Bu bölüm kanonik yol haritasını değiştirmez; gerçek uygulama ve doğrulam
 - PP-M1-007: dead-letter testindeki başka pending retry event'in claim edilmesi test izolasyon hatasıydı; ikinci mesaj ileri tarihe alınarak senaryo ayrıştırıldı.
 - GitHub Actions run #182 SUCCESS: PHP 8.3, Tabler asset integrity, PHP lint, 22 smoke test, migration/outbox CLI opt-in guard PASS.
 - Gerçek MariaDB native lock/prepare concurrency testleri hâlâ DB credential/backup engeli nedeniyle BLOCKED.
+
+
+### KALX-4 / DURX uygulama kaydı — 10.12.2026 (Gerçek MariaDB 10.5 CI kabulü)
+- PP-M1-008 ile GitHub Actions'a izole MariaDB 10.5 service container eklendi. Test DB adı kral, user kral_app; CI-only ephemeral credentials; job bitiminde container yok edilir. MATRIX/Hostinger/production DB kullanılmaz.
+- tests/Integration/mariadb_migration_smoke.php gerçek MariaDB üzerinde migration 001-004 clean-schema apply, ikinci run idempotency, FK inventory, PDO native prepare, iki bağlantılı queue lease sahipliği, transactional outbox append/duplicate/claim/deliver ve migration checksum drift rejection testlerini kapsar.
+- İlk gerçek testte outbox claim yarış koşulu bulundu: DATETIME(6) ile UTC_TIMESTAMP(6) microsecond yazılırken relay saniye hassasiyetinde zaman gönderiyordu. PP-M1-009 yazıldı; OutboxRelay UTC microsecond zaman üretir; MariaDB test de microsecond kullanır.
+- GitHub Actions run #193 SUCCESS. Gerçek MariaDB 10.5.29-MariaDB-ubu2004 üzerinde dört migration uygulandı; ikinci run idempotent; native PDO prepare ve queue/outbox testleri PASS.
+- Tam CI: PHP lint 102 dosya PASS; 23 smoke test PASS; Tabler 1.8.2 pinned asset installer PASS; migration/outbox CLI opt-in guards PASS.
+- Bu test yalnız ephemeral GitHub Actions MariaDB konteyneridir. MATRIX veya Hostinger üretim DB'sine bağlanılmadı. Hostinger backup/restore, gerçek cron, SMTP, provider API, ödeme ve video üretimi hâlâ ayrı kabul kapılarıdır.
