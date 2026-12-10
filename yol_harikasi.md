@@ -450,3 +450,16 @@ Bu bölüm kanonik yol haritasını değiştirmez; gerçek uygulama ve doğrulam
 - GitHub Actions run #193 SUCCESS. Gerçek MariaDB 10.5.29-MariaDB-ubu2004 üzerinde dört migration uygulandı; ikinci run idempotent; native PDO prepare ve queue/outbox testleri PASS.
 - Tam CI: PHP lint 102 dosya PASS; 23 smoke test PASS; Tabler 1.8.2 pinned asset installer PASS; migration/outbox CLI opt-in guards PASS.
 - Bu test yalnız ephemeral GitHub Actions MariaDB konteyneridir. MATRIX veya Hostinger üretim DB'sine bağlanılmadı. Hostinger backup/restore, gerçek cron, SMTP, provider API, ödeme ve video üretimi hâlâ ayrı kabul kapılarıdır.
+
+### KALX-4 / DURX uygulama kaydı — 10.12.2026 (Atomik üretim talebi kabulü)
+- PP-M1-010: quote, wallet reservation, job, çift kayıt ledger, job event ve outbox aynı MariaDB transaction içinde oluşturulacak.
+- app/Application/Generation/SubmitGeneration.php ve ayrı PSR-4 GenerationSubmission DTO eklendi.
+- Açık onay, quote sahibi/expiry/tek kullanım, aktif offer/model/provider, wallet FOR UPDATE, integer kredi rezervasyonu, dengeli ledger, quote used_at, job event ve outbox aynı transaction içinde.
+- Provider HTTP çağrısı bu transaction içinde yapılmıyor; durable outbox daha sonra queue_tasks'a aktarılır.
+- PP-M1-011: quote row lock sonrasında idempotency key tekrar kontrol edilerek aynı anahtarla eşzamanlı gelen ikinci isteğin ilk job sonucunu döndürmesi sağlandı.
+- PP-M1-012 ve PP-M1-013: CHAR(26) fixture uzunluğu ve PDO SQL NULL assertion test hataları düzeltildi.
+- GitHub Actions run #210 SUCCESS: MariaDB 10.5.29 üzerinde gerçek migration 001-004, native prepare, iki bağlantılı lease, checksum drift, atomic generation submission, 100 kredi reserve, dengeli ledger, tek outbox event, idempotent replay, insufficient credit ve expired quote testleri PASS.
+- CI: PHP lint 104 dosya; 23 smoke test PASS; Tabler 1.8.2 hash doğrulaması PASS; migration/outbox CLI default guards PASS.
+- Kanıt: docs/evidence/20261210-generation-submission.md.
+- Açık: eşzamanlı multi-process submit stress testi; müşteri POST /api/v1/jobs ve quote/studio akışına entegrasyon; provider submit worker handler; media teslim/ownership/download; Hostinger gerçek preflight/cron/SMTP; ödeme sandbox.
+- Canlı sağlayıcı API/ödeme/üretim çağrısı yok. MATRIX ve Hostinger production DB'ye bağlanılmadı.
