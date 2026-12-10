@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "slug": "wan-3-0-candidate",
+  "family": "wan",
+  "version": "3.0",
+  "task_kind": "text_to_video",
+  "title_tr": "Wan 3.0 (aday)",
+  "enabled": false,
+  "inputs": {
+    "prompt": {"type": "string", "required": true, "maxLength": 20000},
+    "duration": {"type": "integer", "enum": [5, 10, 15, 20, 30]},
+    "resolution": {"type": "string", "enum": ["480p", "720p", "1080p"]},
+    "aspect_ratio": {"type": "string", "enum": ["16:9", "9:16", "1:1", "adaptive"]}
+  },
+  "offers": [
+    {"provider": "alibaba-wan", "external_model_id": "wan3.0-video", "route_version": 1, "enabled": false, "tariff_ref": null, "license_status": "unverified"}
+  ]
+}
