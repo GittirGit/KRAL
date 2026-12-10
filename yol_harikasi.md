@@ -424,3 +424,12 @@ Bu bölüm kanonik yol haritasını değiştirmez; gerçek uygulama ve doğrulam
 - Authenticator, admin/account/auth/error/home/layout/models/roadmap/studio view dosyaları, CSRF/session testleri, PDO user/verification/rate-limit/RBAC testleri, Tabler MIT notices ve kaynak doğrulama belgeleri GitHub'a aktarıldı.
 - GitHub main, MATRIX temiz checkout için Tabler CSS/JS dosyalarını doğrudan repoda tutmaz; kurulum scripti bu dosyaları deterministik olarak üretir. MATRIX ve Hostinger'da kurulum davranışı ayrıca doğrulanmalı.
 - Binary ekran görüntüleri ve npm tarball, GitHub UTF-8 contents API üzerinden yüklenmedi. Tam parity henüz sağlanmadı.
+
+
+### KALX-4 / DURX uygulama kaydı — 10.12.2026 (MATRIX → GitHub metin kaynak paritesi)
+- Yerel Git envanteri 139 izlenen dosya; GitHub main 164 dosya. Fark yalnız sayısal sayımla değil yol bazında karşılaştırıldı.
+- GitHub'a aktarılan yerel eksik metin dosyaları: CsrfToken/SessionAuthenticator; admin/account/login/register/registered/verified/verify, 403/404/503, home/layout/models/roadmap/studio view'ları; rate-limit, authorization, user repository, verification/session, CSRF/session security testleri; Tabler MIT lisans bildirimleri ve upstream doğrulama JSON/MD; M0/M1/hosting evidence belgeleri; KRAL CSS/JS.
+- Tabler CSS/JS büyük metin dosyaları GitHub contents API'ye yüklenmedi. PP-M0-004 installer resmi @tabler/core 1.8.2 arşivinden tam hash doğrulamalı olarak kurulum sırasında üretir. MATRIX üzerinde installer çalıştırıldı ve mevcut CSS/JS SHA-256 değerleri beklenen değerlerle eşleşti; installer "already verified" no-op verdi.
+- GitHub Actions run #168 SUCCESS: 22 smoke tests; PHP lint; Composer; Tabler installer; migration ve outbox CLI opt-in guard.
+- GitHub'a aktarılmayan binary kanıtlar: 15 PNG ekran görüntüsü ve 4.7 MB npm tarball. Bağlı GitHub aracı yalnız UTF-8 text contents yazabildiğinden binary upload aracı bu oturumda mevcut değil. Tabler runtime assets bu yüzden tarball değil installer ile elde edilir.
+- Yerel/GitHub farkı: GitHub'da uygulama/test/evidence/PP dosyaları yerel kaynaklardan fazla; yerel eksik kalanlar binary screenshot/tarball ve installer tarafından üretilecek Tabler CSS/JS'dir. Tam binary parity yok.
