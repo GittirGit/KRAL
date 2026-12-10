@@ -47,3 +47,16 @@ jobs:
             exit 1
           fi
           echo "PASS: migration CLI blocked before any database connection."
+      - name: Outbox relay CLI stays opt-in
+        env:
+          KRAL_RUN_OUTBOX_RELAY: 'false'
+        run: |
+          set +e
+          php bin/relay-outbox.php
+          code=$?
+          set -e
+          if [ "$code" -ne 2 ]; then
+            echo "Outbox relay guard expected exit 2, got $code." >&2
+            exit 1
+          fi
+          echo "PASS: outbox relay blocked before any database connection."
