@@ -50,3 +50,5 @@ Uygulama kuralı: Bu PP'ler ilgili kod ve kanıtla tamamlanmadan yol haritası k
 - PP-M1-016: Outbox relay ve queue worker arasında UTC microsecond scheduling uyumu.
 - PP-M1-015: Güvenli provider submit worker ve acceptance-unknown tekrar engeli.
 - PP-M1-016: Queue worker UTC microsecond claim zamanları.
+
+- PP-M1-017: MariaDB provider definitive rejection, credit release, balanced ledger ve acceptance-unknown no-resubmit reconciliation senaryoları.
