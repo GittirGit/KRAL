@@ -118,4 +118,40 @@ if ($drift['exit'] === 0 || !str_contains($drift['stderr'], 'checksum mismatch')
 $restore = $pdo->prepare("UPDATE schema_migrations SET checksum=:checksum WHERE version='001_core.sql'");
 $restore->execute(['checksum' => $checksum]);
 
+
+$nowUtc = new DateTimeImmutable('now', new DateTimeZone('UTC'));
+$future = $nowUtc->modify('+30 minutes')->format('Y-m-d H:i:s.u');
+$past = $nowUtc->modify('-1 minute')->format('Y-m-d H:i:s.u');
+$pdo->exec("INSERT INTO users(public_id,email_normalized,password_hash,status) VALUES('USERTEST000000000000000001','submit-test@example.invalid','test-hash','active')");
+$userId=(int)$pdo->lastInsertId();
+$pdo->exec("INSERT INTO wallets(user_id,available_units,reserved_units) VALUES(".$userId.",500,0)");
+$pdo->exec("INSERT INTO providers(slug,name,adapter_key,enabled,health_state) VALUES('ci-mock','CI Mock','mock',1,'healthy')");
+$providerId=(int)$pdo->lastInsertId();
+$pdo->exec("INSERT INTO models(public_id,slug,family,model_version,task_kind,title_tr,status,capabilities_json,license_status) VALUES('MODELTEST000000000000000001','ci-mock-model','mock','1','text_to_video','CI Mock Model','active','{}','verified')");
+$modelId=(int)$pdo->lastInsertId();
+$pdo->exec("INSERT INTO model_offers(model_id,provider_id,external_model_id,route_version,enabled,capabilities_json) VALUES(".$modelId.",".$providerId.",'ci-mock-v1',1,1,'{}')");
+$offerId=(int)$pdo->lastInsertId();
+$tariff=$pdo->prepare("INSERT INTO tariffs(offer_id,version,currency,unit_kind,unit_price_micro,minimum_units,rounding_rule,effective_from,source_url,approval_status) VALUES(:offer,1,'USD','second',100,1,'ceil',UTC_TIMESTAMP(6),'https://example.invalid/ci','approved')");
+$tariff->execute(['offer'=>$offerId]);$tariffId=(int)$pdo->lastInsertId();
+$quoteInsert=$pdo->prepare("INSERT INTO quotes(public_id,user_id,offer_id,tariff_id,normalized_input_hash,params_json,cost_max_usd_micro,sale_credit_units,expires_at) VALUES(:public,:user,:offer,:tariff,:hash,:params,100,:units,:expiry)");
+$quoteInsert->execute(['public'=>'QUOTETEST000000000000000001','user'=>$userId,'offer'=>$offerId,'tariff'=>$tariffId,'hash'=>hash('sha256','ci-prompt'),'params'=>'{"prompt":"test"}','units'=>100,'expiry'=>$future]);
+$submitter=new \Kral\Application\Generation\SubmitGeneration($pdo);
+$submission=$submitter->submit($userId,'QUOTETEST000000000000000001','client-request-ci-0001',true);
+if($submission->state!=='reserved'||$submission->reservedUnits!==100||$submission->replayed)throw new RuntimeException('Generation submit did not create a first reservation.');
+$walletRow=$pdo->query('SELECT available_units,reserved_units FROM wallets WHERE user_id='.$userId)->fetch(PDO::FETCH_ASSOC);
+if((int)$walletRow['available_units']!==400||(int)$walletRow['reserved_units']!==100)throw new RuntimeException('Generation wallet reservation balances are incorrect.');
+$ledgerCheck=$pdo->prepare('SELECT SUM(le.delta_units) FROM ledger_entries le INNER JOIN ledger_transactions lt ON lt.id=le.transaction_id WHERE lt.job_id=:job');
+$ledgerCheck->execute(['job'=>$submission->jobId]);if((int)$ledgerCheck->fetchColumn()!==0)throw new RuntimeException('Generation ledger is not balanced.');
+$outboxCheck=$pdo->prepare("SELECT COUNT(*) FROM outbox_messages WHERE event_key=:event AND state='pending'");$outboxCheck->execute(['event'=>'job:'.$submission->jobId.':submit']);if((int)$outboxCheck->fetchColumn()!==1)throw new RuntimeException('Generation submit outbox event missing.');
+$replay=$submitter->submit($userId,'QUOTETEST000000000000000001','client-request-ci-0001',true);
+if(!$replay->replayed||$replay->jobId!==$submission->jobId)throw new RuntimeException('Generation idempotent replay did not return the original job.');
+$counts=$pdo->query('SELECT (SELECT COUNT(*) FROM jobs WHERE user_id='.$userId.') jobs_count,(SELECT COUNT(*) FROM ledger_transactions WHERE job_id='.$submission->jobId.') ledger_count,(SELECT COUNT(*) FROM outbox_messages WHERE entity_id='.$submission->jobId.') outbox_count')->fetch(PDO::FETCH_ASSOC);
+if((int)$counts['jobs_count']!==1||(int)$counts['ledger_count']!==1||(int)$counts['outbox_count']!==1)throw new RuntimeException('Generation replay duplicated financial or queue records.');
+$quoteInsert->execute(['public'=>'QUOTELOW00000000000000000001','user'=>$userId,'offer'=>$offerId,'tariff'=>$tariffId,'hash'=>hash('sha256','low-credit'),'params'=>'{"prompt":"low"}','units'=>600,'expiry'=>$future]);
+$lowRejected=false;try{$submitter->submit($userId,'QUOTELOW00000000000000000001','client-request-ci-0002',true);}catch(\DomainException){$lowRejected=true;}if(!$lowRejected)throw new RuntimeException('Insufficient wallet balance was accepted.');
+$lowQuote=$pdo->prepare('SELECT used_at FROM quotes WHERE public_id=:public');$lowQuote->execute(['public'=>'QUOTELOW00000000000000000001']);if($lowQuote->fetchColumn()!==false)throw new RuntimeException('Failed insufficient-credit request consumed its quote.');
+$quoteInsert->execute(['public'=>'QUOTEEXPIRED00000000000000001','user'=>$userId,'offer'=>$offerId,'tariff'=>$tariffId,'hash'=>hash('sha256','expired'),'params'=>'{"prompt":"expired"}','units'=>10,'expiry'=>$past]);
+$expiredRejected=false;try{$submitter->submit($userId,'QUOTEEXPIRED00000000000000001','client-request-ci-0003',true);}catch(\DomainException){$expiredRejected=true;}if(!$expiredRejected)throw new RuntimeException('Expired quote was accepted.');
+echo "PASS: atomic generation submission, quote expiry, wallet reserve, balanced ledger, outbox, idempotent replay and insufficient credit rejection.\n";
+
 echo "PASS: MariaDB 10.5 migrations, second-run idempotency, FK inventory, PDO native queue/outbox prepares, two-connection lease ownership and checksum drift rejection.\n";
