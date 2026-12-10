@@ -511,3 +511,15 @@ Bu bölüm kanonik yol haritasını değiştirmez; gerçek uygulama ve doğrulam
 - Ambiguous acceptance testinde job REVIEW_REQUIRED, attempt unknown, kredi rezervinin korunması, duplicate delivery no-resubmit ve provider submit sırasında DB transaction kapalı kontrol ediliyor.
 - GitHub Actions run #248 (test ekleme) ve #249 (assertion düzeltmesi) başlatıldı; sonuçları henüz bekleniyor. Bu nedenle PP-M1-017 henüz PASS kabul edilmedi.
 - Önceki son doğrulanmış kabul Run #246 SUCCESS: 24 smoke test, PHP lint 102 dosya, MariaDB 10.5 migration/outbox/provider-submit accepted path, Tabler integrity, migration ve outbox opt-in guard.
+
+### KALX-4 / DURX uygulama kaydı — 10.12.2026 (Provider failure/reconciliation test kabulü)
+- PP-M1-017–020 yazıldı ve uygulandı.
+- MariaDB 10.5.29 testinde fake provider definitive rejection döndürdüğünde job FAILED, reserved credit tam olarak available'a iade, reserved azalması ve release ledger iki satır toplamı sıfır doğrulandı.
+- Acceptance-unknown testinde job REVIEW_REQUIRED, attempt unknown, submit call count değişmiyor ve job reservation korunuyor.
+- Crash-after-send fixture: request_sent_at dolu, attempt acceptance_status=sent ve job SUBMITTING. Worker ikinci provider POST atmadan REVIEW_REQUIRED'a alıyor; wallet rezervi değişmiyor; duplicate delivery de POST atmıyor.
+- PP-M1-018/019 düzeltmeleri: quote public_id CHAR(26) fixture uzunlukları ve reservation baseline assertion.
+- GitHub Actions run #257 SUCCESS (commit 72342c3129f99661737ca25052fe3020dec1f4d3): PHP lint 107 dosya, 24 smoke test, Tabler integrity, MariaDB 10.5.29 migrations/outbox/native prepare/queue lease/definitive reject/ambiguous acceptance/crash-after-send, migration/outbox CLI guards PASS.
+- Run #255 SUCCESS: definitive rejection ve acceptance-unknown kredi mutabakat testleri PASS; run #257 bunlara crash-after-send no-resubmit testini de ekledi.
+- CI logunda Node 20 deprecated ve Composer lock warning yok.
+- Gerçek BytePlus/Alibaba API çağrısı yapılmadı; tüm canlı provider offers kapalı.
+- Kanıt: docs/evidence/20261210-provider-failure-reconciliation.md.
