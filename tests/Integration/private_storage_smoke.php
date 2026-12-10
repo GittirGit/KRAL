@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__,2).'/vendor/autoload.php';
-use Kral\\Infrastructure\\Storage\\LocalPrivateStorage;
+use Kral\Infrastructure\Storage\LocalPrivateStorage;
 $root=sys_get_temp_dir().'/kral-private-storage-'.bin2hex(random_bytes(6));$source=tempnam(sys_get_temp_dir(),'kral-upload-');if($source===false)throw new RuntimeException('Temp source unavailable.');
 try{
  $bytes=base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC',true);
@@ -14,5 +14,5 @@ try{
  $bad=false;try{$storage->put($source,'text/plain',1024);}catch(RuntimeException){$bad=true;}if(!$bad)throw new RuntimeException('MIME mismatch accepted.');
  $large=false;try{$storage->put($source,'image/png',2);}catch(RuntimeException){$large=true;}if(!$large)throw new RuntimeException('Oversized media accepted.');
  $traversal=false;try{$storage->open('../../etc/passwd');}catch(RuntimeException){$traversal=true;}if(!$traversal)throw new RuntimeException('Path traversal accepted.');
- echo "PASS: private media storage, valid MIME fixture, checksum, bounded upload, MIME mismatch, read/delete and traversal rejection.\\n";
+ echo "PASS: private media storage, valid MIME fixture, checksum, bounded upload, MIME mismatch, read/delete and traversal rejection.\n";
 }finally{@unlink($source);if(is_dir($root)){$it=new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root,FilesystemIterator::SKIP_DOTS),RecursiveIteratorIterator::CHILD_FIRST);foreach($it as $f){$f->isDir()?@rmdir($f->getPathname()):@unlink($f->getPathname());}@rmdir($root);}}
