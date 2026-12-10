@@ -1,0 +1,6 @@
+<div class="alert alert-success">Kanonik geliştirme şartnamesi: <span class="kral-code">yol_harikasi.md</span></div>
+<div class="card"><div class="card-body"><h3>Geliştirme kapıları</h3><div class="list-group list-group-flush">
+<?php foreach ([['%5','KRAL izolasyonu, Tabler, Git ve port ön kontrolü'],['%10','PHP / Composer / hosting ön kontrolü'],['%15','Tabler arayüz sistemi'],['%20','Veritabanı, üyelik ve güvenlik'],['%25','Dinamik model kataloğu'],['%30','Sağlayıcı kontratları ve MockAdapter'],['%35','Tarife, fiyat teklifi ve yönlendirme'],['%40','Kredi defteri ve rezervasyon'],['%45','Asenkron kuyruk ve durum makinesi'],['%50','Webhook, poll ve mutabakat'],['%55','Medya depolama ve teslim'],['%60','Stüdyo, geçmiş ve kütüphane'],['%65','BytePlus adaptörü'],['%70','Alibaba ve aggregator adaptörleri'],['%75','Yönetim ve denetim'],['%80','Ödeme sandbox'],['%85','İlave video yetenekleri'],['%90','Pilot kalite ve maliyet testleri'],['%95','Güvenlik, lisans ve yedekleme'],['%100','Son kabul ve kontrollü yayın']] as $gate): ?>
+<div class="list-group-item px-0"><div class="d-flex"><span class="badge bg-secondary-lt me-3"><?= $gate[0] ?></span><span><?= htmlspecialchars($gate[1], ENT_QUOTES, 'UTF-8') ?></span><span class="ms-auto text-secondary small">Bekliyor</span></div></div>
+<?php endforeach; ?>
+</div></div></div>
