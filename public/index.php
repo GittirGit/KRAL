@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-use Kral\Bootstrap;use Kral\Domain\Models\ModelCatalog;use Kral\Http\Router;use Kral\Http\Controllers\AuthController;use Kral\Infrastructure\Database\Connection;use Kral\Infrastructure\Mail\NativeMailer;use Kral\Infrastructure\Security\CsrfToken;
+use Kral\Bootstrap;use Kral\Domain\Models\ModelCatalog;use Kral\Http\Router;use Kral\Http\Controllers\AuthController;use Kral\Infrastructure\Database\Connection;use Kral\Infrastructure\Mail\NativeMailer;use Kral\Infrastructure\Security\CsrfToken;use Kral\Http\Controllers\GenerationController;use Kral\Infrastructure\Database\PdoSessionRepository;use Kral\Infrastructure\Security\SessionAuthenticator;
 $root=dirname(__DIR__);if(PHP_SAPI==='cli-server'){$requested=parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH);if(is_string($requested)&&$requested!==''){$candidate=realpath(__DIR__.$requested);if($candidate!==false&&str_starts_with($candidate,realpath(__DIR__).DIRECTORY_SEPARATOR)&&is_file($candidate))return false;}}
 require $root.'/vendor/autoload.php';Bootstrap::loadEnvironment($root);$config=require $root.'/config/app.php';Bootstrap::secureDefaults($config);$router=new Router();$pdo=null;
 $auth=static function()use(&$pdo,$root,$router,$config):AuthController{if(!$pdo instanceof PDO)$pdo=Connection::fromEnvironment(require $root.'/config/db.php');return new AuthController($pdo,$router,new NativeMailer(getenv('MAIL_FROM')?:''),$config);};
