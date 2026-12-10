@@ -174,6 +174,7 @@ $duplicateTask=new QueueTask(999,'generation.submit',$submission->jobId,'duplica
 $handler->handle($duplicateTask);
 $attemptCount->execute(['id'=>$submission->jobId]);
 if((int)$attemptCount->fetchColumn()!==1)throw new RuntimeException('Duplicate generation delivery submitted another provider attempt.');
+echo "PASS: outbox-to-MariaDB-queue mock provider submit, accepted attempt and duplicate delivery no-resubmit.\\n";
 $quoteInsert->execute(['public'=>'QUOTELOW000000000000000001','user'=>$userId,'offer'=>$offerId,'tariff'=>$tariffId,'hash'=>hash('sha256','low-credit'),'params'=>'{"prompt":"low"}','units'=>600,'expiry'=>$future]);
 $lowRejected=false;try{$submitter->submit($userId,'QUOTELOW000000000000000001','client-request-ci-0002',true);}catch(\DomainException){$lowRejected=true;}if(!$lowRejected)throw new RuntimeException('Insufficient wallet balance was accepted.');
 $lowQuote=$pdo->prepare('SELECT used_at FROM quotes WHERE public_id=:public');$lowQuote->execute(['public'=>'QUOTELOW000000000000000001']);if($lowQuote->fetchColumn()!==null)throw new RuntimeException('Failed insufficient-credit request consumed its quote.');
