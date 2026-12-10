@@ -156,9 +156,15 @@ $relay=new OutboxRelay(new PdoOutboxRepository($pdo),new PdoQueueTaskRepository(
 $relayStats=$relay->runBatch(10);
 if($relayStats['published']!==1)throw new RuntimeException('Generation outbox event was not published to the MariaDB queue.');
 $handler=new GenerationSubmitHandler($pdo,new AdapterRegistry(true));
-$worker=new QueueWorker(new PdoQueueTaskRepository($pdo),[$handler]);
+$recordingHandler=new class($handler) implements \\Kral\\Application\\Queue\\QueueTaskHandler {
+ public ?\\Throwable $failure=null;
+ public function __construct(private readonly GenerationSubmitHandler $inner){}
+ public function supports(string $kind):bool{return $this->inner->supports($kind);}
+ public function handle(QueueTask $task):void{try{$this->inner->handle($task);}catch(\\Throwable $e){$this->failure=$e;throw $e;}}
+};
+$worker=new QueueWorker(new PdoQueueTaskRepository($pdo),[$recordingHandler]);
 $workerStats=$worker->runBatch(10);
-if($workerStats['claimed']!==1||$workerStats['completed']!==1)throw new RuntimeException('Generation submit worker did not complete the mock provider attempt.');
+if($workerStats['claimed']!==1||$workerStats['completed']!==1)throw new RuntimeException('Generation submit worker did not complete the mock provider attempt: '.($recordingHandler->failure?->getMessage()??'no handler exception captured'));
 $jobState=$pdo->prepare('SELECT state FROM jobs WHERE id=:id');$jobState->execute(['id'=>$submission->jobId]);
 if($jobState->fetchColumn()!=='provider_queued')throw new RuntimeException('Accepted mock provider attempt did not advance the job state.');
 $attemptCount=$pdo->prepare('SELECT COUNT(*) FROM job_attempts WHERE job_id=:id');$attemptCount->execute(['id'=>$submission->jobId]);
