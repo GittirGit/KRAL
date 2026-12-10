@@ -93,7 +93,9 @@ $pdo->commit();
 if ($outbox->append('mariadb:event:9002', 'generation.mariadb', 9002, 'mariadb:outbox:9002', ['id' => 9002], 2)) {
     throw new RuntimeException('MariaDB outbox duplicate event was accepted.');
 }
-$message = $outbox->claim($now, gmdate('Y-m-d H:i:s', time() + 120));
+$nowMicro = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s.u');
+$leaseMicro = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('+120 seconds')->format('Y-m-d H:i:s.u');
+$message = $outbox->claim($nowMicro, $leaseMicro);
 if ($message === null || $message->entityId !== 9002) {
     throw new RuntimeException('MariaDB outbox native prepared claim failed.');
 }
