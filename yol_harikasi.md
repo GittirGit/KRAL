@@ -433,3 +433,11 @@ Bu bölüm kanonik yol haritasını değiştirmez; gerçek uygulama ve doğrulam
 - GitHub Actions run #168 SUCCESS: 22 smoke tests; PHP lint; Composer; Tabler installer; migration ve outbox CLI opt-in guard.
 - GitHub'a aktarılmayan binary kanıtlar: 15 PNG ekran görüntüsü ve 4.7 MB npm tarball. Bağlı GitHub aracı yalnız UTF-8 text contents yazabildiğinden binary upload aracı bu oturumda mevcut değil. Tabler runtime assets bu yüzden tarball değil installer ile elde edilir.
 - Yerel/GitHub farkı: GitHub'da uygulama/test/evidence/PP dosyaları yerel kaynaklardan fazla; yerel eksik kalanlar binary screenshot/tarball ve installer tarafından üretilecek Tabler CSS/JS'dir. Tam binary parity yok.
+
+
+### KALX-4 / DURX uygulama kaydı — 10.12.2026 (Outbox lease exhaustion)
+- PP-M1-006: outbox worker son denemede çöker ve lease süresi biterse max-attempt mesajı dead state'e alınır.
+- PdoOutboxRepository::claim başlangıcında expired + attempts>=max_attempts kayıtlarını dead-letter yapar; lease token/expiry temizlenir ve safe error code yazılır.
+- PP-M1-007: dead-letter testindeki başka pending retry event'in claim edilmesi test izolasyon hatasıydı; ikinci mesaj ileri tarihe alınarak senaryo ayrıştırıldı.
+- GitHub Actions run #182 SUCCESS: PHP 8.3, Tabler asset integrity, PHP lint, 22 smoke test, migration/outbox CLI opt-in guard PASS.
+- Gerçek MariaDB native lock/prepare concurrency testleri hâlâ DB credential/backup engeli nedeniyle BLOCKED.
