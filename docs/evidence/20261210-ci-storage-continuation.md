@@ -39,3 +39,14 @@
 - Dört gerçek subagent execution bu oturumda doğrulanabilir şekilde başlatılamadı; dört ayrı agent prompt ve file ownership planı var.
 
 Run #108: https://github.com/GittirGit/KRAL/actions/runs/48515442279
+
+
+## Transactional outbox continuation
+- PP-M1-003 transactional outbox; PP-M1-004 PDO native placeholder safety; PP-M1-005 bounded CLI relay.
+- Migration 004 adds outbox_messages with unique event/dedupe keys, payload hash, state, lease, attempts, backoff metadata and delivered timestamp.
+- OutboxRepository/PdoOutboxRepository append is compatible with an outer DB transaction; OutboxRelay publishes idempotently to queue_tasks and marks delivery only after enqueue.
+- bin/relay-outbox.php is CLI-only and disabled by default; requires KRAL_RUN_OUTBOX_RELAY=true before DB connect; bounded batch and lease; no provider HTTP call.
+- Queue/outbox SQL statements use unique named placeholders for PDO native prepares. SQLite-specific insert binds only the placeholder used by SQLite SQL.
+- GitHub Actions run #128: SUCCESS; 16 smoke tests PASS, PHP lint 77 files, Composer lock no update warning, migration and outbox CLI default guards PASS; Node 20 warning absent.
+- Canonical yol_harikasi.md was synced from MATRIX (416 lines at latest sync) and contains this continuation record.
+- MariaDB native prepare/locking tests remain BLOCKED until isolated KRAL DB credentials and backup are provisioned. SQLite is fixture-only.
